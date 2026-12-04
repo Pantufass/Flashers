@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dlur1mve6vq3k"]
+
+[ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://Title_label_settings.tres" id="1_06t4h"]
+
+[node name="MainMenu" type="Node2D" unique_id=1810338099]
+
+[node name="Control" type="Control" parent="." unique_id=1998475950]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 1151.0
+offset_bottom = 644.0
+
+[node name="Label" type="Label" parent="Control" unique_id=1874637756]
+layout_mode = 0
+offset_left = 313.0
+offset_top = 30.0
+offset_right = 876.0
+offset_bottom = 212.0
+text = "Flashers"
+label_settings = ExtResource("1_06t4h")
