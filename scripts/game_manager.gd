@@ -26,6 +26,7 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	print("Phone disconnected: peer ", id)
 	players.erase(id)
+	players_changed.emit()
 
 func _on_message_received(id: int, data: Dictionary) -> void:
 	# The phone currently uses "type" for join and "t" for drawing submissions.
@@ -60,7 +61,7 @@ func add_player(player_id: int, player_name: String) -> Player:
 		players[player_id].connect_player(player_name)
 		print("Added player: ", player_name)
 		print_players()
-		
+		players_changed.emit()
 		return players[player_id]
 	print("Player ID ", player_id, " not found in players dictionary.")
 	return null
@@ -74,6 +75,15 @@ func remove_player(player: Player) -> void:
 		print_players()
 
 		players_changed.emit()
+
+
+# Players who have sent their name, in join order.
+func get_joined_players() -> Array[Player]:
+	var joined: Array[Player] = []
+	for player in players.values():
+		if player.connecion_status == Player.ConnectionStatusEnum.CONNECTED:
+			joined.append(player)
+	return joined
 
 
 func print_players() -> void:

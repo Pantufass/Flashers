@@ -9,11 +9,12 @@ func _ready() -> void:
 
 
 func refresh_lobby() -> void:
+	var joined := GameManager.get_joined_players()
 	for i in range(player_slots.size()):
 		var slot = player_slots[i]
 
-		if i < GameManager.players.size():
-			slot.set_player_name(GameManager.players[i].player_name)
+		if i < joined.size():
+			slot.set_player_name(joined[i].player_name)
 			slot.show()
 		else:
 			slot.hide()
