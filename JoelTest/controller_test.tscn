@@ -1,8 +1,27 @@
 [gd_scene format=3 uid="uid://rjxy0lfajaht"]
 
 [ext_resource type="Script" uid="uid://c661a0vv2uqkj" path="res://JoelTest/controller_test.gd" id="1_syvf4"]
+[ext_resource type="Script" uid="uid://dynulhnyq5hpq" path="res://addons/kenyoni/qr_code/qr_code_rect.gd" id="2_ml4yq"]
 
 [node name="ControllerTest" type="Node2D" unique_id=1828756337]
+script = ExtResource("1_syvf4")
 
 [node name="Node" type="Node" parent="." unique_id=201728317]
-script = ExtResource("1_syvf4")
+
+[node name="QRCodeRect" type="TextureRect" parent="." unique_id=25674531]
+offset_right = 636.0
+offset_bottom = 636.0
+expand_mode = 1
+script = ExtResource("2_ml4yq")
+auto_update = false
+mode = 4
+error_correction = 0
+use_eci = false
+data = PackedByteArray()
+auto_version = true
+auto_mask_pattern = true
+light_module_color = Color(1, 1, 1, 1)
+dark_module_color = Color(0, 0, 0, 1)
+auto_module_size = true
+quiet_zone_size = 4
+metadata/_custom_type_script = "uid://dynulhnyq5hpq"
