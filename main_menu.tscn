@@ -14,9 +14,9 @@ offset_bottom = 644.0
 
 [node name="Label" type="Label" parent="Control" unique_id=1874637756]
 layout_mode = 0
-offset_left = 313.0
-offset_top = 30.0
-offset_right = 876.0
-offset_bottom = 212.0
+offset_left = 568.0
+offset_top = 19.0
+offset_right = 1131.0
+offset_bottom = 201.0
 text = "Flashers"
 label_settings = ExtResource("1_06t4h")

@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://bw3gt8kmfhn00"]
 
+[ext_resource type="Texture2D" uid="uid://cqr6lfp63lpyi" path="res://Emoji 1.png" id="1_43da5"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_06t4h"]
+font_size = 77
+
 [node name="PlayerSlot" type="Control" unique_id=1066542544]
 layout_mode = 3
 anchors_preset = 15
@@ -10,10 +15,16 @@ grow_vertical = 2
 
 [node name="Avatar" type="TextureRect" parent="." unique_id=893886051]
 layout_mode = 0
-offset_right = 421.0
-offset_bottom = 382.0
+offset_right = 512.0
+offset_bottom = 512.0
+texture = ExtResource("1_43da5")
 
 [node name="PlayerName" type="Label" parent="." unique_id=209722853]
 layout_mode = 0
-offset_right = 310.0
-offset_bottom = 304.0
+offset_left = 27.0
+offset_top = 503.0
+offset_right = 490.0
+offset_bottom = 609.0
+text = "Player 1"
+label_settings = SubResource("LabelSettings_06t4h")
+horizontal_alignment = 1
