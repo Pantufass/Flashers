@@ -89,12 +89,18 @@ canvas { background: #0a0711; border-radius: 8px; touch-action: none; }
 #palette, .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 
 .swatch {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border-radius: 50%;
   border: 3px solid transparent;
+  background: #2a2148;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .swatch.sel { border-color: #ffcc33; }
+.swatch .dot { background: #fff; border-radius: 50%; }
 
 .tool {
   width: 44px;

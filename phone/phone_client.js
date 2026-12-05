@@ -184,7 +184,8 @@ const PLAYER_COLORS = {
   orange: "#fb8c00",
   pink: "#ec407a",
 };
-const WIDTH = 10;
+// Brush thickness in logical units (the canvas is 1000 wide); picked with the size buttons.
+let width = 8;
 
 function fit() {
   const r = canvas.parentElement.getBoundingClientRect();
@@ -229,7 +230,7 @@ function toLogical(e) {
 
 canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
-  current = { c: color, w: WIDTH, p: toLogical(e) };
+  current = { c: color, w: width, p: toLogical(e) };
   strokes.push(current);
   redraw();
 });
@@ -244,7 +245,23 @@ canvas.addEventListener("pointerup", () => (current = null));
 canvas.addEventListener("pointercancel", () => (current = null));
 
 // ---------- tools ----------
-const COLORS = ["#000000", "#ffffff", "#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa"];
+const SIZES = [4, 8, 16];
+
+// One button per thickness, showing a dot of that size; the selected one is outlined.
+const palette = $("#palette");
+SIZES.forEach((size) => {
+  const btn = document.createElement("button");
+  btn.className = "swatch" + (size === width ? " sel" : "");
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.width = dot.style.height = size * 1.5 + "px";
+  btn.appendChild(dot);
+  btn.onclick = () => {
+    width = size;
+    palette.querySelectorAll(".swatch").forEach((b) => b.classList.toggle("sel", b === btn));
+  };
+  palette.appendChild(btn);
+});
 
 $("#undo-btn").onclick = () => { strokes.pop(); redraw(); };
 $("#clear-btn").onclick = () => { strokes = []; redraw(); };
