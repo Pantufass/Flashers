@@ -24,6 +24,7 @@ func broadcast(data: Dictionary) -> void:
 func _process(_d: float) -> void:
 	while _tcp.is_connection_available():
 		var ws := WebSocketPeer.new()
+		ws.inbound_buffer_size = 1024 * 1024
 		ws.accept_stream(_tcp.take_connection())
 		_peers[_next_id] = ws
 		_opened[_next_id] = false
