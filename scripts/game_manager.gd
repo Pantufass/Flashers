@@ -58,7 +58,6 @@ func add_player(player_id: int, player_name: String) -> Player:
 		return null
 	if player_id in players:
 		players[player_id].connect_player(player_name)
-
 		print("Added player: ", player_name)
 		print_players()
 		
@@ -95,6 +94,23 @@ func start_round() -> void:
 	for player in players.values():
 		add_color_to_player(player)
 	set_imposter()
+	send_round_start()
+
+
+# Each player gets their own message so imposter status stays private.
+func send_round_start() -> void:
+	Prompt.prompt_list.shuffle()
+	var prompt = Prompt.prompt_list.pick_random()
+	for player_id in players:
+		var player: Player = players[player_id]
+		if player.connecion_status != Player.ConnectionStatusEnum.CONNECTED:
+			continue
+		Net.ws.send_to(player_id, {
+			"type": "round_start",
+			"color": Player.ColorEnum.keys()[player.color].to_lower(),
+			"is_imposter": player.is_imposter,
+			"prompt" : prompt
+		})
 
 
 func add_color_to_player(player: Player) -> void:

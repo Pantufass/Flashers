@@ -17,16 +17,56 @@ if (!myId) { myId = makeId(); localStorage.setItem("playerId", myId); }
 
 let ws = null;
 let myName = "";
+let gameClosed = false;
+let sessionId = null; // the game run we joined; set by the first "hello"
+const CLOSE_CODE_GAME_CLOSED = 4000;
+const RECONNECT_DELAY_MS = 1000;
+const GIVE_UP_AFTER_MS = 10000;
+let retryTimer = null;
+let giveUpTimer = null;
 
 function connect() {
+  gameClosed = false;
+  startGiveUpTimer();
   ws = new WebSocket(WS_URL);
-  ws.onopen = () => send({ type: "join", playerId: myId, name: myName });
+  ws.onopen = () => {
+    clearTimeout(giveUpTimer);
+    giveUpTimer = null;
+    // "join" is sent once the server's "hello" confirms it is the same game.
+  };
   ws.onmessage = (ev) => {
     let m;
     try { m = JSON.parse(ev.data); } catch { return; }
     handle(m);
   };
-  ws.onclose = () => setTimeout(connect, 1000);
+  ws.onclose = (ev) => {
+    // The host closed the game on purpose: stop reconnecting and go back to the join screen.
+    if (gameClosed || ev.code === CLOSE_CODE_GAME_CLOSED) {
+      disconnect("The game has ended.");
+      return;
+    }
+    startGiveUpTimer();
+    retryTimer = setTimeout(connect, RECONNECT_DELAY_MS);
+  };
+}
+
+// Starts the 10s countdown on the first failure; later retries don't restart it.
+function startGiveUpTimer() {
+  if (giveUpTimer) return;
+  giveUpTimer = setTimeout(() => disconnect("Could not connect to the game."), GIVE_UP_AFTER_MS);
+}
+
+function disconnect(message) {
+  clearTimeout(retryTimer);
+  clearTimeout(giveUpTimer);
+  retryTimer = giveUpTimer = null;
+  if (ws) {
+    ws.onclose = null;
+    ws.close();
+    ws = null;
+  }
+  show("join");
+  $("#join-error").textContent = message;
 }
 
 function send(msg) {
@@ -39,6 +79,13 @@ function send(msg) {
 
 function handle(m) {
   if (m.type === "error") $("#join-error").textContent = m.msg || "Something went wrong";
+  if (m.type === "game_closed") gameClosed = true;
+  if (m.type === "hello") {
+    // Reconnected to a different run of the game: the old one is over.
+    if (sessionId && m.session !== sessionId) return disconnect("The game has ended.");
+    sessionId = m.session;
+    send({ type: "join", playerId: myId, name: myName });
+  }
 }
 
 function show(name) {
@@ -52,6 +99,7 @@ $("#join-btn").onclick = () => {
   if (!name) return ($("#join-error").textContent = "Pick a name");
   $("#join-error").textContent = "";
   myName = name;
+  sessionId = null;
   connect();
   show("draw");
 };
