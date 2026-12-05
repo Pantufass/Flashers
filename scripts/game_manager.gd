@@ -1,5 +1,8 @@
 extends Node
 signal players_changed
+signal drawing_time_up
+
+var current_round: int = 3
 
 var MAX_PLAYERS: int = 6
 var players: Dictionary[int, Player] = {}
