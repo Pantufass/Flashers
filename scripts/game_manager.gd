@@ -3,12 +3,17 @@ signal players_changed
 signal reveal_started
 signal drawing_started
 signal drawing_ended
+# Emitted by the DrawingRound scene when its DrawingTimer runs out.
+signal drawing_time_up
+
+var current_round: int = 3
 
 enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE }
 
-# Phase lengths, counted down on the main screen.
-const REVEAL_SECONDS := 5.0 # phones show the prompt
-const DRAW_SECONDS := 10.0 # phones draw; unfinished drawings are sent when it ends
+# Reveal length, counted down on the lobby screen while phones show the prompt.
+# The drawing phase is timed by the DrawingRound scene's own DrawingTimer.
+const REVEAL_SECONDS := 5.0
+const DRAWING_ROUND_SCENE := "res://scenes/drawing_round.tscn"
 
 var phase := Phase.LOBBY
 var phase_timer := Timer.new()
@@ -34,10 +39,11 @@ func _ready() -> void:
 	phase_timer.one_shot = true
 	phase_timer.timeout.connect(_on_phase_timer_timeout)
 	add_child(phase_timer)
+	drawing_time_up.connect(_on_drawing_time_up)
 
 
 func _process(_delta: float) -> void:
-	# Show the current phase's countdown as whole seconds (reveal 5..1, drawing 10..1).
+	# Show the reveal countdown as whole seconds (5..1).
 	if not phase_timer.is_stopped():
 		_set_timer_text(str(ceili(phase_timer.time_left)))
 
@@ -51,11 +57,13 @@ func _set_timer_text(text: String) -> void:
 
 
 func _on_phase_timer_timeout() -> void:
-	match phase:
-		Phase.REVEAL:
-			start_drawing()
-		Phase.DRAWING:
-			end_drawing()
+	if phase == Phase.REVEAL:
+		start_drawing()
+
+
+func _on_drawing_time_up() -> void:
+	if phase == Phase.DRAWING:
+		end_drawing()
 	
 #Connection
 
@@ -150,11 +158,12 @@ func start_round() -> void:
 	reveal_started.emit()
 
 
-# Reveal countdown ended: tells every phone to switch to the canvas.
+# Reveal countdown ended: tells every phone to switch to the canvas and shows the
+# DrawingRound scene, whose DrawingTimer emits drawing_time_up when time runs out.
 func start_drawing() -> void:
 	send_to_joined({"type": "draw_start"})
 	phase = Phase.DRAWING
-	phase_timer.start(DRAW_SECONDS)
+	get_tree().change_scene_to_file(DRAWING_ROUND_SCENE)
 	drawing_started.emit()
 	print("Drawing phase started.")
 
@@ -163,7 +172,6 @@ func start_drawing() -> void:
 func end_drawing() -> void:
 	send_to_joined({"type": "draw_end"})
 	phase = Phase.DRAWING_DONE
-	_set_timer_text("Time's up!")
 	drawing_ended.emit()
 	print("Drawing phase ended.")
 
