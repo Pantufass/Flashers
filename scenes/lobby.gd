@@ -6,6 +6,8 @@ extends Control
 
 
 func _ready() -> void:
+	# GameManager drives the countdown text on this label.
+	GameManager.timer_label = $TimerLabel
 	GameManager.players_changed.connect(refresh_lobby)
 	start_button.pressed.connect(_on_start_pressed)
 	refresh_lobby()

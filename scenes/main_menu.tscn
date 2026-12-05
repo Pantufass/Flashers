@@ -27,6 +27,17 @@ offset_bottom = 201.0
 text = "Flashers"
 label_settings = ExtResource("1_l6cm7")
 
+[node name="TimerLabel" type="Label" parent="Lobby" unique_id=1302958471]
+visible = false
+layout_mode = 0
+offset_left = 568.0
+offset_top = 210.0
+offset_right = 1131.0
+offset_bottom = 392.0
+horizontal_alignment = 1
+vertical_alignment = 1
+label_settings = ExtResource("1_l6cm7")
+
 [node name="StartButton" type="TextureButton" parent="Lobby" unique_id=1489203716]
 layout_mode = 0
 offset_left = 720.0

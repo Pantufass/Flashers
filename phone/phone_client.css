@@ -20,7 +20,11 @@ button, input { font: inherit; }
   padding: 16px;
 }
 .screen.active { display: flex; }
-#s-join, #s-wait { justify-content: center; text-align: center; }
+#s-join, #s-wait, #s-reveal { justify-content: center; text-align: center; }
+
+.reveal-role { font-size: 1.6rem; font-weight: bold; }
+.reveal-prompt { font-size: 2.6rem; font-weight: bold; color: #ffcc33; }
+.countdown-label { margin-top: 24px; opacity: .7; }
 
 .wait-name { font-size: 1.4rem; font-weight: bold; }
 
@@ -44,7 +48,6 @@ button, input { font: inherit; }
   text-align: center;
   font-weight: bold;
 }
-.role.imposter { background: #ff4f7b; }
 .prompt { font-size: 1.3rem; text-align: center; }
 
 h1 { margin: 0; color: #ffcc33; }

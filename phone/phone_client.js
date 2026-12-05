@@ -57,6 +57,8 @@ function startGiveUpTimer() {
 }
 
 function disconnect(message) {
+  inRound = false;
+  drawing = false;
   clearTimeout(retryTimer);
   clearTimeout(giveUpTimer);
   retryTimer = giveUpTimer = null;
@@ -90,7 +92,48 @@ function handle(m) {
     sessionId = m.session;
     send({ type: "join", playerId: myId, name: myName });
   }
-  if (m.type === "round_start") startDrawing(m);
+  if (m.type === "round_start") startReveal(m);
+  if (m.type === "draw_start" && inRound) startDrawing();
+  if (m.type === "draw_end") endDrawing();
+}
+
+// Time's up: send whatever is on the canvas (even if empty) and go to the wait screen,
+// the same as pressing Done. A phone that already sent its drawing just updates the text.
+function endDrawing() {
+  inRound = false;
+  if (drawing) return submitDrawing("Time's up! Drawing sent.");
+  showWait("Time's up! Waiting for the others…");
+}
+
+// True once this phone has had a round_start, so a "draw_start" without one is ignored.
+let inRound = false;
+// True while the canvas is open and this round's drawing hasn't been sent yet.
+let drawing = false;
+
+// Shows the prompt (or that this player is the imposter) until the game says to draw.
+function startReveal(m) {
+  color = PLAYER_COLORS[m.color] || "#ffffff";
+  const imposter = !!m.is_imposter;
+
+  // Everyone sees the same layout; the imposter just gets this text in place of the prompt.
+  const roleText = "You are " + (m.color || "a player");
+  const promptText = imposter ? "You are the imposter!" : m.prompt || "";
+
+  const revealRole = $("#reveal-role");
+  revealRole.style.color = color;
+  revealRole.textContent = roleText;
+  $("#reveal-prompt").textContent = promptText;
+
+  // Same info, smaller, stays visible above the canvas while drawing.
+  const role = $("#role");
+  role.style.borderColor = color;
+  role.textContent = roleText;
+  $("#prompt").textContent = imposter ? promptText : promptText ? "Draw: " + promptText : "";
+
+  // The game shows the countdown on the main screen and sends "draw_start" when it ends.
+  inRound = true;
+  drawing = false;
+  show("reveal");
 }
 
 function showWait(text) {
@@ -99,16 +142,11 @@ function showWait(text) {
   show("wait");
 }
 
-// Drawing phase: show this player's colour, role and prompt on a blank canvas.
-function startDrawing(m) {
-  color = PLAYER_COLORS[m.color] || "#ffffff";
-  const role = $("#role");
-  role.style.borderColor = color;
-  role.classList.toggle("imposter", !!m.is_imposter);
-  role.textContent = m.is_imposter ? "You are the imposter!" : "You are " + (m.color || "a player");
-  $("#prompt").textContent = m.prompt ? "Draw: " + m.prompt : "";
+// Drawing phase: blank canvas, role and prompt were filled in by startReveal.
+function startDrawing() {
   strokes = [];
   current = null;
+  drawing = true;
   show("draw");
 }
 
@@ -213,8 +251,16 @@ $("#clear-btn").onclick = () => { strokes = []; redraw(); };
 
 $("#send-btn").onclick = () => {
   if (!strokes.length) return;
+  submitDrawing("Drawing sent! Waiting for the others…");
+};
+
+// Sends the drawing once per round, either from Done or when the game says time is up.
+function submitDrawing(waitText) {
+  if (!drawing) return;
+  drawing = false;
   send({ t: "submit", kind: "drawing", strokes });
   strokes = [];
+  current = null;
   redraw();
-  showWait("Drawing sent! Waiting for the others…");
-};
+  showWait(waitText);
+}

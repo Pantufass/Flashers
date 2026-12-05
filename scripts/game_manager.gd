@@ -1,5 +1,20 @@
 extends Node
 signal players_changed
+signal reveal_started
+signal drawing_started
+signal drawing_ended
+
+enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE }
+
+# Phase lengths, counted down on the main screen.
+const REVEAL_SECONDS := 5.0 # phones show the prompt
+const DRAW_SECONDS := 10.0 # phones draw; unfinished drawings are sent when it ends
+
+var phase := Phase.LOBBY
+var phase_timer := Timer.new()
+
+# Countdown label on the main screen; the scene that shows it assigns it in its _ready.
+var timer_label: Label
 
 var MAX_PLAYERS: int = 6
 var players: Dictionary[int, Player] = {}
@@ -16,6 +31,31 @@ func _ready() -> void:
 	Net.ws.peer_connected.connect(_on_peer_connected)
 	Net.ws.peer_disconnected.connect(_on_peer_disconnected)
 	Net.ws.message_received.connect(_on_message_received)
+	phase_timer.one_shot = true
+	phase_timer.timeout.connect(_on_phase_timer_timeout)
+	add_child(phase_timer)
+
+
+func _process(_delta: float) -> void:
+	# Show the current phase's countdown as whole seconds (reveal 5..1, drawing 10..1).
+	if not phase_timer.is_stopped():
+		_set_timer_text(str(ceili(phase_timer.time_left)))
+
+
+# Updates the countdown label, if the current scene has one.
+func _set_timer_text(text: String) -> void:
+	if not is_instance_valid(timer_label):
+		return
+	timer_label.text = text
+	timer_label.show()
+
+
+func _on_phase_timer_timeout() -> void:
+	match phase:
+		Phase.REVEAL:
+			start_drawing()
+		Phase.DRAWING:
+			end_drawing()
 	
 #Connection
 
@@ -105,6 +145,32 @@ func start_round() -> void:
 		add_color_to_player(player)
 	set_imposter()
 	send_round_start()
+	phase = Phase.REVEAL
+	phase_timer.start(REVEAL_SECONDS)
+	reveal_started.emit()
+
+
+# Reveal countdown ended: tells every phone to switch to the canvas.
+func start_drawing() -> void:
+	send_to_joined({"type": "draw_start"})
+	phase = Phase.DRAWING
+	phase_timer.start(DRAW_SECONDS)
+	drawing_started.emit()
+	print("Drawing phase started.")
+
+
+# Drawing time is up: phones that haven't pressed Done send what they have right away.
+func end_drawing() -> void:
+	send_to_joined({"type": "draw_end"})
+	phase = Phase.DRAWING_DONE
+	_set_timer_text("Time's up!")
+	drawing_ended.emit()
+	print("Drawing phase ended.")
+
+
+func send_to_joined(data: Dictionary) -> void:
+	for player in get_joined_players():
+		Net.ws.send_to(int(player.connection_id), data)
 
 
 # Each player gets their own message so imposter status stays private.
@@ -119,7 +185,8 @@ func send_round_start() -> void:
 			"type": "round_start",
 			"color": Player.ColorEnum.keys()[player.color].to_lower(),
 			"is_imposter": player.is_imposter,
-			"prompt" : prompt
+			# The imposter must not know the prompt, so it isn't sent to them at all.
+			"prompt": "" if player.is_imposter else prompt,
 		})
 
 

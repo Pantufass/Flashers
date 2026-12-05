@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Flashers</title>
-<link rel="stylesheet" href="phone_client.css">
+<link rel="stylesheet" href="phone_client.css?v=2">
 </head>
 <body>
 
@@ -24,6 +24,13 @@
   <p id="wait-text">Waiting for the game to start…</p>
 </section>
 
+<!-- REVEAL: prompt or imposter, until the game sends draw_start -->
+<section id="s-reveal" class="screen">
+  <div id="reveal-role" class="reveal-role"></div>
+  <div id="reveal-prompt" class="reveal-prompt"></div>
+  <div class="countdown-label">Get ready to draw…</div>
+</section>
+
 <!-- DRAW -->
 <section id="s-draw" class="screen">
   <div id="role" class="role"></div>
@@ -36,6 +43,6 @@
   <button id="send-btn" class="big">Done</button>
 </section>
 
-<script src="phone_client.js"></script>
+<script src="phone_client.js?v=2"></script>
 </body>
 </html>
