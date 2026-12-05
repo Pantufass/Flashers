@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://6f54sbtcsmh8"]
 
-[ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://Title_label_settings.tres" id="1_jl26d"]
+[ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://resources/Title_label_settings.tres" id="1_cfv3y"]
 
 [node name="Tutorial" type="Node2D" unique_id=1100318186]
 
@@ -20,4 +20,4 @@ offset_right = 897.0
 offset_bottom = 402.0
 text = "Tutorial
 "
-label_settings = ExtResource("1_jl26d")
+label_settings = ExtResource("1_cfv3y")

@@ -13,7 +13,7 @@ config_version=5
 config/name="Flashers"
 run/main_scene="uid://dlur1mve6vq3k"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://resources/icon.svg"
 
 [autoload]
 
