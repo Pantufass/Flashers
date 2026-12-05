@@ -101,7 +101,7 @@ func _input(event: InputEvent) -> void:
 
 func start_round() -> void:
 	clear()
-	for player in players.values():
+	for player in get_joined_players():
 		add_color_to_player(player)
 	set_imposter()
 	send_round_start()
@@ -135,10 +135,11 @@ func add_color_to_player(player: Player) -> void:
 
 
 func set_imposter() -> void:
-	if players.size() == 0:
+	var joined := get_joined_players()
+	if joined.is_empty():
 		print("No players available to set as imposter.")
 	else:
-		var imposter: Player = players.values().pick_random()
+		var imposter: Player = joined.pick_random()
 		imposter.is_imposter = true
 		print("Player ", imposter.player_name, " is the imposter.")
 

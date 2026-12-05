@@ -90,6 +90,26 @@ function handle(m) {
     sessionId = m.session;
     send({ type: "join", playerId: myId, name: myName });
   }
+  if (m.type === "round_start") startDrawing(m);
+}
+
+function showWait(text) {
+  $("#wait-name").textContent = myName;
+  $("#wait-text").textContent = text;
+  show("wait");
+}
+
+// Drawing phase: show this player's colour, role and prompt on a blank canvas.
+function startDrawing(m) {
+  color = PLAYER_COLORS[m.color] || "#ffffff";
+  const role = $("#role");
+  role.style.borderColor = color;
+  role.classList.toggle("imposter", !!m.is_imposter);
+  role.textContent = m.is_imposter ? "You are the imposter!" : "You are " + (m.color || "a player");
+  $("#prompt").textContent = m.prompt ? "Draw: " + m.prompt : "";
+  strokes = [];
+  current = null;
+  show("draw");
 }
 
 function show(name) {
@@ -105,7 +125,7 @@ $("#join-btn").onclick = () => {
   myName = name;
   sessionId = null;
   connect();
-  show("draw");
+  showWait("Waiting for the game to start…");
 };
 
 // ---------- drawing ----------
@@ -115,7 +135,17 @@ const canvas = $("#canvas");
 const ctx = canvas.getContext("2d");
 let strokes = [];
 let current = null;
-let color = "#000000";
+// Brush colour; set to the player's colour when a round starts.
+let color = "#ffffff";
+// Player colour names from Godot -> bright shades that stand out on the dark canvas.
+const PLAYER_COLORS = {
+  red: "#e53935",
+  green: "#43a047",
+  blue: "#1e88e5",
+  purple: "#ab47bc",
+  orange: "#fb8c00",
+  pink: "#ec407a",
+};
 const WIDTH = 10;
 
 function fit() {
@@ -144,8 +174,8 @@ function drawStroke(s) {
 function redraw() {
   const scale = canvas.width / LW;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Clear to transparent so the canvas background from the CSS shows through.
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.lineCap = ctx.lineJoin = "round";
   strokes.forEach(drawStroke);
@@ -186,4 +216,5 @@ $("#send-btn").onclick = () => {
   send({ t: "submit", kind: "drawing", strokes });
   strokes = [];
   redraw();
+  showWait("Drawing sent! Waiting for the others…");
 };
