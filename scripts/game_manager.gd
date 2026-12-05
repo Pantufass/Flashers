@@ -68,8 +68,9 @@ func add_player(player_id: int, player_name: String) -> Player:
 
 
 func remove_player(player: Player) -> void:
-	if player in players:
-		players.erase(player)
+	var player_id = players.find_key(player)
+	if player_id != null:
+		players.erase(player_id)
 		print("Removed player: ", player.player_name)
 		print_players()
 
@@ -97,11 +98,12 @@ func start_round() -> void:
 
 
 func add_color_to_player(player: Player) -> void:
-	if players.size() > colors.size():
+	var available: Array = colors.keys().filter(func(c): return colors[c])
+	if available.is_empty():
 		print("Not enough colors for all players.")
-	var color: Player.ColorEnum = colors.keys()[randi() % colors.size()]
-	while not colors[color] and colors.size() > 0 and players.size() <= colors.size():
-		color = colors.keys()[randi() % colors.size()]
+		return
+	var color: Player.ColorEnum = available.pick_random()
+	colors[color] = false
 	player.color = color
 	print("Assigned color ", player.color, " to player ", player.player_name)
 
@@ -110,13 +112,15 @@ func set_imposter() -> void:
 	if players.size() == 0:
 		print("No players available to set as imposter.")
 	else:
-		var imposter_index = randi() % players.size()
-		players[imposter_index].is_imposter = true
-		print("Player ", players[imposter_index].player_name, " is the imposter.")
+		var imposter: Player = players.values().pick_random()
+		imposter.is_imposter = true
+		print("Player ", imposter.player_name, " is the imposter.")
 
 
 func clear() -> void:
 	for player in players.values():
 		player.is_imposter = false
 		player.color = Player.ColorEnum.NONE
+	for color in colors:
+		colors[color] = true
 	print("Round started. Player data reset.")
