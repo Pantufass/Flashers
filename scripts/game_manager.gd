@@ -1,16 +1,20 @@
 extends Node
 
+var MAX_PLAYERS: int = 6
 var players: Array[Player] = []
-var colors: Dictionary[Color, bool] = {
-	Color.RED: true,
-	Color.GREEN: true,
-	Color.BLUE: true,
-	Color.PURPLE: true,
-	Color.ORANGE: true,
-	Color.PINK: true,
+var colors: Dictionary[Player.ColorEnum, bool] = {
+	Player.ColorEnum.RED: true,
+	Player.ColorEnum.GREEN: true,
+	Player.ColorEnum.BLUE: true,
+	Player.ColorEnum.PURPLE: true,
+	Player.ColorEnum.ORANGE: true,
+	Player.ColorEnum.PINK: true,
 }
 
 func add_player(player_name: String) -> Player:
+	if players.size() >= MAX_PLAYERS:
+		print("Cannot add player: Maximum number of players reached.")
+		return null
 	var new_player := Player.new()
 	new_player.player_name = player_name
 	players.append(new_player)
@@ -41,6 +45,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("remove_player"):
 		if not players.is_empty():
 			remove_player(players.back())
+	if(event.is_action_pressed("next")):
+		start_round()
 
 
 func start_round() -> void:
@@ -52,8 +58,8 @@ func start_round() -> void:
 
 func add_color_to_player(player: Player) -> void:
 	if players.size() > colors.size():
-		print("Not enough colors for all players. Some players will not have a color assigned.")
-	var color: Color = colors.keys()[randi() % colors.size()]
+		print("Not enough colors for all players.")
+	var color: Player.ColorEnum = colors.keys()[randi() % colors.size()]
 	while not colors[color] and colors.size() > 0 and players.size() <= colors.size():
 		color = colors.keys()[randi() % colors.size()]
 	player.color = color
@@ -72,5 +78,5 @@ func set_imposter() -> void:
 func clear() -> void:
 	for player in players:
 		player.is_imposter = false
-		player.color = Color()
+		player.color = Player.ColorEnum.NONE
 	print("Round started. Player data reset.")
