@@ -65,6 +65,10 @@ function disconnect(message) {
     ws.close();
     ws = null;
   }
+  // Drop any unsent drawing so the next join starts with a blank canvas.
+  strokes = [];
+  current = null;
+  redraw();
   show("join");
   $("#join-error").textContent = message;
 }
