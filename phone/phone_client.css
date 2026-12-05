@@ -56,7 +56,7 @@ input {
   align-items: center;
   justify-content: center;
 }
-canvas { background: #fff; border-radius: 8px; touch-action: none; }
+canvas { background: #0a0711; border-radius: 8px; touch-action: none; }
 
 #palette, .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 

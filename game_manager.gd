@@ -1,51 +1,76 @@
 extends Node
 
-var players: Dictionary = {}
-var next_player_id: int = 0
+var players: Array[Player] = []
+var colors: Dictionary[Color, bool] = {
+	Color.RED: true,
+	Color.GREEN: true,
+	Color.BLUE: true,
+	Color.PURPLE: true,
+	Color.ORANGE: true,
+	Color.PINK: true,
+}
 
-
-func add_player(player_name: String) -> int:
-	
-	var player_id = next_player_id
-	
-	var new_player = PlayerData.new()
+func add_player(player_name: String) -> Player:
+	var new_player := Player.new()
 	new_player.player_name = player_name
-	
-	players[player_id] = new_player
-	
-	next_player_id += 1
-	
+	players.append(new_player)
+
 	print("Added player: ", player_name)
 	print_players()
-	
-	return player_id
+	return new_player
 
 
-func remove_player(player_id: int) -> void:
-	
-	if players.has(player_id):
-		players.erase(player_id)
-		
-		print("Removed player ID: ", player_id)
+func remove_player(player: Player) -> void:
+	if player in players:
+		players.erase(player)
+		print("Removed player: ", player.player_name)
 		print_players()
 
 
 func print_players() -> void:
-	
 	print("--- Current Players ---")
-	
-	for id in players:
-		print(id, ": ", players[id].player_name)
-	
+	for player in players:
+		print(player.player_name)
 	print("Total players: ", players.size())
 
 
 func _input(event: InputEvent) -> void:
-	
 	if event.is_action_pressed("add_player"):
-		add_player("Player " + str(next_player_id + 1))
-	
+		add_player("Player " + str(players.size() + 1))
+
 	if event.is_action_pressed("remove_player"):
 		if not players.is_empty():
-			var last_id = players.keys().back()
-			remove_player(last_id)
+			remove_player(players.back())
+
+
+func start_round() -> void:
+	clear()
+	for player in players:
+		add_color_to_player(player)
+	set_imposter()
+
+
+func add_color_to_player(player: Player) -> void:
+	if players.size() > colors.size():
+		print("Not enough colors for all players. Some players will not have a color assigned.")
+	var color: Color = colors.keys()[randi() % colors.size()]
+	while not colors[color] and colors.size() > 0 and players.size() <= colors.size():
+		color = colors.keys()[randi() % colors.size()]
+	player.color = color
+	print("Assigned color ", player.color, " to player ", player.player_name)
+
+
+func set_imposter() -> void:
+	if players.size() == 0:
+		print("No players available to set as imposter.")
+	else:
+		var imposter_index = randi() % players.size()
+		players[imposter_index].is_imposter = true
+		print("Player ", players[imposter_index].player_name, " is the imposter.")
+
+
+func clear() -> void:
+	for player in players:
+		player.is_imposter = false
+		player.color = Color()
+	print("Round started. Player data reset.")
