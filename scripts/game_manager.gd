@@ -3,10 +3,15 @@ signal players_changed
 signal reveal_started
 signal drawing_started
 signal drawing_ended
-# Emitted by the DrawingRound scene when its DrawingTimer runs out.
-signal drawing_time_up
 
-var current_round: int = 3
+signal drawing_time_up
+signal prompt_stage_started(round_number: int)
+signal drawing_stage_started(round_number: int)
+signal all_drawing_rounds_finished
+# Emitted by the DrawingRound scene when its DrawingTimer runs out.
+
+
+var current_round: int = 1
 
 enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE, SHOWING }
 

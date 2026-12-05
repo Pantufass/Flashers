@@ -2,11 +2,14 @@
 
 [ext_resource type="Script" uid="uid://j8ep1dhv71dv" path="res://scenes/drawing_round.gd" id="1_lkrsl"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_qxvna"]
-font_size = 92
-
 [sub_resource type="LabelSettings" id="LabelSettings_2ppn4"]
 font_size = 247
+
+[sub_resource type="LabelSettings" id="LabelSettings_qxvna"]
+font_size = 58
+
+[sub_resource type="LabelSettings" id="LabelSettings_gaohu"]
+font_size = 83
 
 [node name="DrawingRound" type="Control" unique_id=1321702409]
 layout_mode = 3
@@ -17,24 +20,60 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lkrsl")
 
-[node name="RoundLabel" type="Label" parent="." unique_id=2052867661]
-layout_mode = 0
-offset_left = 318.0
-offset_top = 45.0
-offset_right = 821.0
-offset_bottom = 181.0
-text = "Round 1 / 3"
-label_settings = SubResource("LabelSettings_qxvna")
+[node name="DrawingTimer" type="Timer" parent="." unique_id=994213822]
+wait_time = 10.0
 
 [node name="TimerLabel" type="Label" parent="." unique_id=1955319849]
 layout_mode = 0
-offset_top = 160.0
-offset_right = 1150.0
-offset_bottom = 497.0
+offset_left = 10.0
+offset_top = 201.0
+offset_right = 1160.0
+offset_bottom = 538.0
 text = "10"
 label_settings = SubResource("LabelSettings_2ppn4")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DrawingTimer" type="Timer" parent="." unique_id=994213822]
-wait_time = 10.0
+[node name="RoundLabel" type="Label" parent="." unique_id=2052867661]
+layout_mode = 0
+offset_left = 318.0
+offset_top = 45.0
+offset_right = 821.0
+offset_bottom = 124.0
+text = "Round 1 / 3"
+label_settings = SubResource("LabelSettings_qxvna")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PromptVisuals" type="Control" parent="." unique_id=99155592]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Label" type="Label" parent="PromptVisuals" unique_id=156185935]
+layout_mode = 0
+offset_left = 157.0
+offset_top = 147.0
+offset_right = 1009.0
+offset_bottom = 261.0
+text = "CHECK YOUR PHONE!"
+label_settings = SubResource("LabelSettings_gaohu")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DrawingVisuals" type="Control" parent="." unique_id=263557233]
+visible = false
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Label2" type="Label" parent="DrawingVisuals" unique_id=1828517361]
+layout_mode = 0
+offset_left = 157.0
+offset_top = 147.0
+offset_right = 1009.0
+offset_bottom = 261.0
+text = "START DRAWING!"
+label_settings = SubResource("LabelSettings_gaohu")
+horizontal_alignment = 1
+vertical_alignment = 1
