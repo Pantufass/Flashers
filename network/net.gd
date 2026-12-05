@@ -15,7 +15,7 @@ func _ready() -> void:
 	http.start(HTTP_PORT)
 	ws.start(WS_PORT)
 	join_url = "http://%s:%d" % [_lan_ip(), HTTP_PORT]
-	print("Players join at ", join_url)
+	print(join_url)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:

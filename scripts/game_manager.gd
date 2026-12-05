@@ -8,15 +8,22 @@ signal drawing_time_up
 
 var current_round: int = 3
 
-enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE }
+enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE, SHOWING }
 
 # Reveal length, counted down on the lobby screen while phones show the prompt.
 # The drawing phase is timed by the DrawingRound scene's own DrawingTimer.
 const REVEAL_SECONDS := 5.0
 const DRAWING_ROUND_SCENE := "res://scenes/drawing_round.tscn"
+# After time is up, how long to wait for phones that haven't sent their drawing yet.
+const SUBMIT_GRACE_SECONDS := 3.0
+const DRAWINGS_SCENE := "res://scenes/drawings_reveal.tscn"
 
 var phase := Phase.LOBBY
 var phase_timer := Timer.new()
+
+# This round's drawings by peer id; each is the phone's stroke list
+# ({c: colour, w: width, p: [x, y, ...]} in a 1000x750 space).
+var drawings: Dictionary[int, Array] = {}
 
 # Countdown label on the main screen; the scene that shows it assigns it in its _ready.
 var timer_label: Label
@@ -44,7 +51,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# Show the reveal countdown as whole seconds (5..1).
-	if not phase_timer.is_stopped():
+	if phase == Phase.REVEAL and not phase_timer.is_stopped():
 		_set_timer_text(str(ceili(phase_timer.time_left)))
 
 
@@ -57,8 +64,12 @@ func _set_timer_text(text: String) -> void:
 
 
 func _on_phase_timer_timeout() -> void:
-	if phase == Phase.REVEAL:
-		start_drawing()
+	match phase:
+		Phase.REVEAL:
+			start_drawing()
+		Phase.DRAWING_DONE:
+			# Some phones never sent their drawing; show what we have.
+			show_drawings()
 
 
 func _on_drawing_time_up() -> void:
@@ -93,6 +104,7 @@ func _on_message_received(id: int, data: Dictionary) -> void:
 			var strokes = data.get("strokes", [])
 			print("Drawing received: kind=", data.get("kind", "<missing>"),
 					", strokes=", strokes.size() if strokes is Array else 0)
+			store_drawing(id, strokes if strokes is Array else [])
 			Net.ws.send_to(id, {
 				"type": "test_ack",
 				"message": "Godot received the drawing submission."
@@ -149,6 +161,7 @@ func _input(event: InputEvent) -> void:
 
 func start_round() -> void:
 	clear()
+	drawings.clear()
 	for player in get_joined_players():
 		add_color_to_player(player)
 	set_imposter()
@@ -174,6 +187,34 @@ func end_drawing() -> void:
 	phase = Phase.DRAWING_DONE
 	drawing_ended.emit()
 	print("Drawing phase ended.")
+	if all_drawings_in():
+		show_drawings()
+	else:
+		phase_timer.start(SUBMIT_GRACE_SECONDS)
+
+
+# Keeps a phone's drawing for this round; shows them all once the last one arrives after time is up.
+func store_drawing(id: int, strokes: Array) -> void:
+	if phase != Phase.DRAWING and phase != Phase.DRAWING_DONE:
+		return
+	drawings[id] = strokes
+	if phase == Phase.DRAWING_DONE and all_drawings_in():
+		show_drawings()
+
+
+func all_drawings_in() -> bool:
+	for player in get_joined_players():
+		if not drawings.has(int(player.connection_id)):
+			return false
+	return true
+
+
+# Switches to the scene that shows every player's drawing.
+func show_drawings() -> void:
+	phase_timer.stop()
+	phase = Phase.SHOWING
+	get_tree().change_scene_to_file(DRAWINGS_SCENE)
+	print("Showing ", drawings.size(), " drawings.")
 
 
 func send_to_joined(data: Dictionary) -> void:
