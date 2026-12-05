@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 16px; background: #1b1b2f; color: #fff; }
+  button, input { font-size: 1.4rem; padding: 14px; width: 100%; margin-top: 12px; box-sizing: border-box; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div id="join">
+    <input id="name" placeholder="Your name" maxlength="12">
+    <button onclick="join()">Join</button>
+  </div>
+  <div id="game" class="hidden">
+    <h2 id="prompt">Waiting…</h2>
+    <input id="answer" placeholder="Type here">
+    <button onclick="submitAnswer()">Submit</button>
+  </div>
+
+<script>
+let ws, myId = localStorage.getItem("playerId") || crypto.randomUUID();
+localStorage.setItem("playerId", myId);
+
+function connect(name) {
+  ws = new WebSocket(`ws://${location.hostname}:9080`);
+  ws.onopen = () => send({ type: "join", playerId: myId, name });
+  ws.onmessage = (e) => handle(JSON.parse(e.data));
+  ws.onclose = () => setTimeout(() => connect(name), 1000);   // auto-reconnect
+}
+function send(obj) { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+function join() {
+  const name = document.getElementById("name").value.trim() || "Player";
+  localStorage.setItem("playerName", name);
+  connect(name);
+  document.getElementById("join").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+}
+function submitAnswer() {
+  send({ type: "answer", text: document.getElementById("answer").value });
+}
+function handle(msg) {
+  if (msg.type === "prompt") document.getElementById("prompt").textContent = msg.text;
+}
+</script>
+</body>
+</html>

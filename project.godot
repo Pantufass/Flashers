@@ -18,6 +18,7 @@ config/icon="res://resources/icon.svg"
 [autoload]
 
 GameManager="*uid://nqb2lshf6kd5"
+Net="*uid://bdt8mva6cv0pa"
 
 [display]
 
