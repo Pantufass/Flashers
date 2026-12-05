@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://rjxy0lfajaht"]
 
-[ext_resource type="Script" uid="uid://c661a0vv2uqkj" path="res://controller_test.gd" id="1_d14nv"]
+[ext_resource type="Script" uid="uid://c661a0vv2uqkj" path="res://JoelTest/controller_test.gd" id="1_syvf4"]
 
 [node name="ControllerTest" type="Node2D" unique_id=1828756337]
 
 [node name="Node" type="Node" parent="." unique_id=201728317]
-script = ExtResource("1_d14nv")
+script = ExtResource("1_syvf4")

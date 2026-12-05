@@ -4,7 +4,7 @@ extends Node
 var _server := TCPServer.new()
 var _clients: Array[StreamPeerTCP] = []
 var _buffers := {}
-const ROOT := "res://controller/"
+const ROOT := "res://phone/"
 const MIME := {"html": "text/html", "js": "text/javascript", "css": "text/css", "png": "image/png"}
 
 func start(port: int) -> Error:
@@ -31,7 +31,7 @@ func _process(_d: float) -> void:
 func _respond(c: StreamPeerTCP, req: String) -> void:
 	var path := req.split(" ")[1].split("?")[0]
 	if path == "/":
-		path = "/index.html"
+		path = "/phone_client.html"
 	var file := ROOT + path.trim_prefix("/")
 	if path.contains("..") or not FileAccess.file_exists(file):
 		c.put_data("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_utf8_buffer())

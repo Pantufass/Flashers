@@ -3,17 +3,43 @@
 const $ = (s) => document.querySelector(s);
 
 // ---------- networking ----------
-const SERVER = (location.protocol === "https:" ? "wss://" : "ws://") + (location.host || "localhost:8080");
-const ws = new WebSocket(SERVER);
+const WS_URL = `ws://${location.hostname}:9080`;
 
-function send(msg) {
-  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+// crypto.randomUUID() only exists in secure contexts (https/localhost),
+// so build the id from getRandomValues, which works on plain http://LAN-IP.
+function makeId() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-ws.onmessage = (ev) => {
-  const m = JSON.parse(ev.data);
-  if (m.t === "error") $("#join-error").textContent = m.msg || "Something went wrong";
-};
+let myId = localStorage.getItem("playerId");
+if (!myId) { myId = makeId(); localStorage.setItem("playerId", myId); }
+
+let ws = null;
+let myName = "";
+
+function connect() {
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => send({ type: "join", playerId: myId, name: myName });
+  ws.onmessage = (ev) => {
+    let m;
+    try { m = JSON.parse(ev.data); } catch { return; }
+    handle(m);
+  };
+  ws.onclose = () => setTimeout(connect, 1000);
+}
+
+function send(msg) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(msg));
+    return true;
+  }
+  return false;
+}
+
+function handle(m) {
+  if (m.type === "error") $("#join-error").textContent = m.msg || "Something went wrong";
+}
 
 function show(name) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === "s-" + name));
@@ -25,7 +51,8 @@ $("#join-btn").onclick = () => {
   const name = $("#name-input").value.trim();
   if (!name) return ($("#join-error").textContent = "Pick a name");
   $("#join-error").textContent = "";
-  send({ t: "join", name });
+  myName = name;
+  connect();
   show("draw");
 };
 
