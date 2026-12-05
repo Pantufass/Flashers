@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bw3gt8kmfhn00"]
+
+[node name="PlayerSlot" type="Control" unique_id=1066542544]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Avatar" type="TextureRect" parent="." unique_id=893886051]
+layout_mode = 0
+offset_right = 421.0
+offset_bottom = 382.0
+
+[node name="PlayerName" type="Label" parent="." unique_id=209722853]
+layout_mode = 0
+offset_right = 310.0
+offset_bottom = 304.0

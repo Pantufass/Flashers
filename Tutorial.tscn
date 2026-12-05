@@ -1,3 +1,23 @@
 [gd_scene format=3 uid="uid://6f54sbtcsmh8"]
 
+[ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://Title_label_settings.tres" id="1_jl26d"]
+
 [node name="Tutorial" type="Node2D" unique_id=1100318186]
+
+[node name="Control" type="Control" parent="." unique_id=1481581719]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 3.0
+offset_top = -1.0
+offset_right = 1153.0
+offset_bottom = 645.0
+
+[node name="Label" type="Label" parent="Control" unique_id=1413218324]
+layout_mode = 0
+offset_left = 315.0
+offset_top = 35.0
+offset_right = 897.0
+offset_bottom = 402.0
+text = "Tutorial
+"
+label_settings = ExtResource("1_jl26d")
