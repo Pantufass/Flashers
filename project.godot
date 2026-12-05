@@ -19,6 +19,10 @@ config/icon="res://resources/icon.svg"
 
 GameManager="*uid://nqb2lshf6kd5"
 
+[autoload]
+
+Net="*uid://bdt8mva6cv0pa"
+
 [display]
 
 window/stretch/mode="canvas_items"
