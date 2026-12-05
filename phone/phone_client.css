@@ -111,3 +111,14 @@ canvas { background: #0a0711; border-radius: 8px; touch-action: none; }
   color: #fff;
   font-size: 1.2rem;
 }
+
+/* Covers everything while a flash is on; touches still reach the canvas underneath. */
+#flash {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #fff;
+  pointer-events: none;
+}
+#flash.on { display: block; }

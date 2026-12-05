@@ -95,6 +95,19 @@ function handle(m) {
   if (m.type === "round_start") startReveal(m);
   if (m.type === "draw_start" && inRound) startDrawing();
   if (m.type === "draw_end") endDrawing();
+  if (m.type === "flash") flash(m.duration);
+}
+
+// Turns the whole screen white for `seconds` (Godot sends "duration" in seconds).
+// A new flash while one is showing restarts the timer with the new duration.
+let flashTimer = null;
+function flash(seconds) {
+  const ms = Number(seconds) * 1000;
+  if (!(ms > 0)) return;
+  const overlay = $("#flash");
+  overlay.classList.add("on");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => overlay.classList.remove("on"), ms);
 }
 
 // Time's up: send whatever is on the canvas (even if empty) and go to the wait screen,

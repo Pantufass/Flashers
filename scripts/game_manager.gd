@@ -181,6 +181,12 @@ func send_to_joined(data: Dictionary) -> void:
 		Net.ws.send_to(int(player.connection_id), data)
 
 
+# Turns every joined phone's screen white for `duration` seconds.
+func flash_all(duration: float) -> void:
+	send_to_joined({"type": "flash", "duration": duration})
+	print("Flash sent for ", duration, "s.")
+
+
 # Each player gets their own message so imposter status stays private.
 func send_round_start() -> void:
 	Prompt.prompt_list.shuffle()
