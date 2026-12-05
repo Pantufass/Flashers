@@ -241,21 +241,57 @@ function toLogical(e) {
   ];
 }
 
+// Only drawing inside the canvas counts: when the finger leaves it the stroke ends at the
+// edge, and a new stroke starts where the finger comes back in.
+const inside = ([x, y]) => x >= 0 && x <= LW && y >= 0 && y <= LH;
+
+// Where the line from `a` (inside the canvas) to `b` (outside it) crosses the canvas edge.
+function edgePoint(a, b) {
+  let t = 1;
+  [LW, LH].forEach((max, i) => {
+    if (b[i] < 0) t = Math.min(t, -a[i] / (b[i] - a[i]));
+    if (b[i] > max) t = Math.min(t, (max - a[i]) / (b[i] - a[i]));
+  });
+  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t)];
+}
+
+// Last finger position while it's down (null when it isn't), in canvas units.
+let last = null;
+
+function startStroke(p) {
+  current = { c: color, w: width, p: [...p] };
+  strokes.push(current);
+}
+
 canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
-  current = { c: color, w: width, p: toLogical(e) };
-  strokes.push(current);
+  last = toLogical(e);
+  if (inside(last)) startStroke(last);
   redraw();
 });
 
 canvas.addEventListener("pointermove", (e) => {
-  if (!current) return;
-  current.p.push(...toLogical(e));
+  if (!last) return;
+  const p = toLogical(e);
+  if (inside(p)) {
+    // Coming back in: the new stroke starts on the edge it crossed.
+    if (!current) startStroke(inside(last) ? last : edgePoint(p, last));
+    current.p.push(...p);
+  } else if (current) {
+    // Leaving: finish the stroke on the edge.
+    current.p.push(...edgePoint(last, p));
+    current = null;
+  }
+  last = p;
   redraw();
 });
 
-canvas.addEventListener("pointerup", () => (current = null));
-canvas.addEventListener("pointercancel", () => (current = null));
+function endPointer() {
+  current = null;
+  last = null;
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
 
 // ---------- tools ----------
 const SIZES = [4, 8, 16];

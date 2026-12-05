@@ -4,34 +4,35 @@ signal reveal_started
 signal drawing_started
 signal drawing_ended
 
+# Emitted by the DrawingRound scene, which runs the rounds and their timers.
 signal drawing_time_up
 signal prompt_stage_started(round_number: int)
 signal drawing_stage_started(round_number: int)
 signal all_drawing_rounds_finished
-# Emitted by the DrawingRound scene when its DrawingTimer runs out.
 
-
+# Round the DrawingRound scene is on; it reads this when it loads and updates it each round.
 var current_round: int = 1
 
 enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE, SHOWING }
 
-# Reveal length, counted down on the lobby screen while phones show the prompt.
-# The drawing phase is timed by the DrawingRound scene's own DrawingTimer.
-const REVEAL_SECONDS := 5.0
 const DRAWING_ROUND_SCENE := "res://scenes/drawing_round.tscn"
-# After time is up, how long to wait for phones that haven't sent their drawing yet.
+# After the last round, how long to wait for phones that haven't sent their drawing yet.
 const SUBMIT_GRACE_SECONDS := 3.0
 const DRAWINGS_SCENE := "res://scenes/drawings_reveal.tscn"
 
 var phase := Phase.LOBBY
-var phase_timer := Timer.new()
+var grace_timer := Timer.new()
 
-# This round's drawings by peer id; each is the phone's stroke list
+# Every round's drawings: drawings[round - 1] maps peer id -> that phone's stroke list
 # ({c: colour, w: width, p: [x, y, ...]} in a 1000x750 space).
-var drawings: Dictionary[int, Array] = {}
-
-# Countdown label on the main screen; the scene that shows it assigns it in its _ready.
-var timer_label: Label
+var drawings: Array[Dictionary] = []
+# Each round's prompt, in the same order as drawings.
+var round_prompts: Array[String] = []
+# This game's prompts, shuffled once so no prompt repeats between rounds.
+var game_prompts: Array = []
+# Round whose drawing stage ran last. Drawings sent when its time runs out arrive after the
+# next prompt stage has already started, so they're filed under this, not current_round.
+var drawing_round_number := 0
 
 var MAX_PLAYERS: int = 6
 var players: Dictionary[int, Player] = {}
@@ -48,39 +49,14 @@ func _ready() -> void:
 	Net.ws.peer_connected.connect(_on_peer_connected)
 	Net.ws.peer_disconnected.connect(_on_peer_disconnected)
 	Net.ws.message_received.connect(_on_message_received)
-	phase_timer.one_shot = true
-	phase_timer.timeout.connect(_on_phase_timer_timeout)
-	add_child(phase_timer)
+	grace_timer.one_shot = true
+	grace_timer.timeout.connect(show_drawings)
+	add_child(grace_timer)
+	prompt_stage_started.connect(_on_prompt_stage_started)
+	drawing_stage_started.connect(_on_drawing_stage_started)
 	drawing_time_up.connect(_on_drawing_time_up)
+	all_drawing_rounds_finished.connect(_on_all_rounds_finished)
 
-
-func _process(_delta: float) -> void:
-	# Show the reveal countdown as whole seconds (5..1).
-	if phase == Phase.REVEAL and not phase_timer.is_stopped():
-		_set_timer_text(str(ceili(phase_timer.time_left)))
-
-
-# Updates the countdown label, if the current scene has one.
-func _set_timer_text(text: String) -> void:
-	if not is_instance_valid(timer_label):
-		return
-	timer_label.text = text
-	timer_label.show()
-
-
-func _on_phase_timer_timeout() -> void:
-	match phase:
-		Phase.REVEAL:
-			start_drawing()
-		Phase.DRAWING_DONE:
-			# Some phones never sent their drawing; show what we have.
-			show_drawings()
-
-
-func _on_drawing_time_up() -> void:
-	if phase == Phase.DRAWING:
-		end_drawing()
-	
 #Connection
 
 func _on_peer_connected(id: int) -> void:
@@ -161,65 +137,103 @@ func print_players() -> void:
 
 func _input(event: InputEvent) -> void:
 	if(event.is_action_pressed("next")):
-		start_round()
+		start_game()
 
 
-func start_round() -> void:
+# Lobby Start: colours and the imposter stay the same for every round of the game.
+# The DrawingRound scene then runs the rounds and signals each stage.
+func start_game() -> void:
+	if phase != Phase.LOBBY and phase != Phase.SHOWING:
+		return
 	clear()
-	drawings.clear()
 	for player in get_joined_players():
 		add_color_to_player(player)
 	set_imposter()
-	send_round_start()
+	drawings.clear()
+	round_prompts.clear()
+	drawing_round_number = 0
+	game_prompts = Prompt.prompt_list.duplicate()
+	game_prompts.shuffle()
+	current_round = 1
 	phase = Phase.REVEAL
-	phase_timer.start(REVEAL_SECONDS)
-	reveal_started.emit()
-
-
-# Reveal countdown ended: tells every phone to switch to the canvas and shows the
-# DrawingRound scene, whose DrawingTimer emits drawing_time_up when time runs out.
-func start_drawing() -> void:
-	send_to_joined({"type": "draw_start"})
-	phase = Phase.DRAWING
 	get_tree().change_scene_to_file(DRAWING_ROUND_SCENE)
+
+
+# Prompt stage: phones show this round's new prompt (or that they're the imposter).
+func _on_prompt_stage_started(round_number: int) -> void:
+	phase = Phase.REVEAL
+	var prompt := ""
+	if not game_prompts.is_empty():
+		prompt = str(game_prompts[(round_number - 1) % game_prompts.size()])
+	round_prompts.resize(round_number)
+	round_prompts[round_number - 1] = prompt
+	drawings.resize(round_number)
+	drawings[round_number - 1] = {}
+	send_round_start(prompt)
+	reveal_started.emit()
+	print("Round ", round_number, " prompt: ", prompt)
+
+
+# Drawing stage: every phone switches to the canvas.
+func _on_drawing_stage_started(round_number: int) -> void:
+	phase = Phase.DRAWING
+	drawing_round_number = round_number
+	send_to_joined({"type": "draw_start"})
 	drawing_started.emit()
-	print("Drawing phase started.")
+	print("Round ", round_number, " drawing started.")
 
 
 # Drawing time is up: phones that haven't pressed Done send what they have right away.
-func end_drawing() -> void:
+func _on_drawing_time_up() -> void:
+	if phase != Phase.DRAWING:
+		return
 	send_to_joined({"type": "draw_end"})
 	phase = Phase.DRAWING_DONE
 	drawing_ended.emit()
-	print("Drawing phase ended.")
+	print("Round ", drawing_round_number, " drawing ended.")
+
+
+# The last round's time is up: wait for its drawings, then show every round's.
+func _on_all_rounds_finished() -> void:
+	phase = Phase.DRAWING_DONE
 	if all_drawings_in():
 		show_drawings()
 	else:
-		phase_timer.start(SUBMIT_GRACE_SECONDS)
+		grace_timer.start(SUBMIT_GRACE_SECONDS)
 
 
-# Keeps a phone's drawing for this round; shows them all once the last one arrives after time is up.
+# Files a phone's drawing under the round it was drawn in (one per player per round).
 func store_drawing(id: int, strokes: Array) -> void:
-	if phase != Phase.DRAWING and phase != Phase.DRAWING_DONE:
+	if drawing_round_number < 1 or phase == Phase.LOBBY or phase == Phase.SHOWING:
 		return
-	drawings[id] = strokes
+	var round_drawings: Dictionary = drawings[drawing_round_number - 1]
+	if round_drawings.has(id):
+		return
+	round_drawings[id] = strokes
+	# Only true after the final round; between rounds the next prompt stage has already started.
 	if phase == Phase.DRAWING_DONE and all_drawings_in():
 		show_drawings()
 
 
+# Whether every joined player has sent a drawing for the round that was drawn last.
 func all_drawings_in() -> bool:
+	if drawing_round_number < 1:
+		return true
+	var round_drawings: Dictionary = drawings[drawing_round_number - 1]
 	for player in get_joined_players():
-		if not drawings.has(int(player.connection_id)):
+		if not round_drawings.has(int(player.connection_id)):
 			return false
 	return true
 
 
-# Switches to the scene that shows every player's drawing.
+# Switches to the scene that shows every round's drawings.
 func show_drawings() -> void:
-	phase_timer.stop()
+	if phase != Phase.DRAWING_DONE:
+		return
+	grace_timer.stop()
 	phase = Phase.SHOWING
 	get_tree().change_scene_to_file(DRAWINGS_SCENE)
-	print("Showing ", drawings.size(), " drawings.")
+	print("Showing drawings from ", drawings.size(), " rounds.")
 
 
 func send_to_joined(data: Dictionary) -> void:
@@ -234,9 +248,7 @@ func flash_all(duration: float) -> void:
 
 
 # Each player gets their own message so imposter status stays private.
-func send_round_start() -> void:
-	Prompt.prompt_list.shuffle()
-	var prompt = Prompt.prompt_list.pick_random()
+func send_round_start(prompt: String) -> void:
 	for player_id in players:
 		var player: Player = players[player_id]
 		if player.connecion_status != Player.ConnectionStatusEnum.CONNECTED:
@@ -277,4 +289,4 @@ func clear() -> void:
 		player.color = Player.ColorEnum.NONE
 	for color in colors:
 		colors[color] = true
-	print("Round started. Player data reset.")
+	print("New game. Player data reset.")

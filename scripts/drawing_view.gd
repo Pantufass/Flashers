@@ -14,6 +14,8 @@ var strokes: Array = []:
 
 
 func _ready() -> void:
+	# Anything outside the drawing's square is cut off (the view is sized 4:3, so the square is the view).
+	clip_contents = true
 	resized.connect(queue_redraw)
 
 
