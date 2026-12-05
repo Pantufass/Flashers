@@ -1,18 +1,22 @@
 [gd_scene format=3 uid="uid://dlur1mve6vq3k"]
 
+[ext_resource type="Script" uid="uid://bbl03omonhjgi" path="res://scenes/lobby.gd" id="1_bqqt6"]
 [ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://resources/Title_label_settings.tres" id="1_l6cm7"]
+[ext_resource type="PackedScene" uid="uid://bw3gt8kmfhn00" path="res://scenes/player_slot.tscn" id="2_ekxnf"]
 
 [node name="MainMenu" type="Node2D" unique_id=1810338099]
 
-[node name="Control" type="Control" parent="." unique_id=1998475950]
+[node name="Lobby" type="Control" parent="." unique_id=1998475950 node_paths=PackedStringArray("player_slots")]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 4.0
 offset_top = 2.0
 offset_right = 1151.0
 offset_bottom = 644.0
+script = ExtResource("1_bqqt6")
+player_slots = [NodePath("../PlayerSlot1"), NodePath("../PlayerSlot2"), NodePath("../PlayerSlot3"), NodePath("../PlayerSlot4"), NodePath("../PlayerSlot5"), NodePath("../PlayerSlot6")]
 
-[node name="Label" type="Label" parent="Control" unique_id=1874637756]
+[node name="Label" type="Label" parent="Lobby" unique_id=1874637756]
 layout_mode = 0
 offset_left = 568.0
 offset_top = 19.0
@@ -20,3 +24,39 @@ offset_right = 1131.0
 offset_bottom = 201.0
 text = "Flashers"
 label_settings = ExtResource("1_l6cm7")
+
+[node name="PlayerSlot1" parent="." unique_id=1066542544 instance=ExtResource("2_ekxnf")]
+offset_left = 21.0
+offset_top = 20.0
+offset_right = 21.0
+offset_bottom = 20.0
+
+[node name="PlayerSlot2" parent="." unique_id=1360704745 instance=ExtResource("2_ekxnf")]
+offset_left = 208.0
+offset_top = 26.0
+offset_right = 208.0
+offset_bottom = 26.0
+
+[node name="PlayerSlot3" parent="." unique_id=1764900036 instance=ExtResource("2_ekxnf")]
+offset_left = 388.0
+offset_top = 28.0
+offset_right = 388.0
+offset_bottom = 28.0
+
+[node name="PlayerSlot4" parent="." unique_id=39557862 instance=ExtResource("2_ekxnf")]
+offset_left = 30.0
+offset_top = 233.0
+offset_right = 30.0
+offset_bottom = 233.0
+
+[node name="PlayerSlot5" parent="." unique_id=1651443516 instance=ExtResource("2_ekxnf")]
+offset_left = 210.0
+offset_top = 229.0
+offset_right = 210.0
+offset_bottom = 229.0
+
+[node name="PlayerSlot6" parent="." unique_id=2106745249 instance=ExtResource("2_ekxnf")]
+offset_left = 388.0
+offset_top = 229.0
+offset_right = 388.0
+offset_bottom = 229.0

@@ -1,4 +1,5 @@
 extends Node
+signal players_changed
 
 var MAX_PLAYERS: int = 6
 var players: Dictionary[int, Player] = {}
@@ -71,6 +72,8 @@ func remove_player(player: Player) -> void:
 		players.erase(player)
 		print("Removed player: ", player.player_name)
 		print_players()
+
+		players_changed.emit()
 
 
 func print_players() -> void:
