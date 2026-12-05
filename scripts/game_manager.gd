@@ -1,4 +1,5 @@
 extends Node
+signal players_changed
 
 var MAX_PLAYERS: int = 6
 var players: Array[Player] = []
@@ -12,15 +13,15 @@ var colors: Dictionary[Player.ColorEnum, bool] = {
 }
 
 func add_player(player_name: String) -> Player:
-	if players.size() >= MAX_PLAYERS:
-		print("Cannot add player: Maximum number of players reached.")
-		return null
 	var new_player := Player.new()
 	new_player.player_name = player_name
 	players.append(new_player)
 
 	print("Added player: ", player_name)
 	print_players()
+
+	players_changed.emit()
+
 	return new_player
 
 
@@ -29,6 +30,8 @@ func remove_player(player: Player) -> void:
 		players.erase(player)
 		print("Removed player: ", player.player_name)
 		print_players()
+
+		players_changed.emit()
 
 
 func print_players() -> void:
