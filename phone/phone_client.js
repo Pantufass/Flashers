@@ -131,26 +131,23 @@ function endDrawing() {
 let inRound = false;
 // True while the canvas is open and this round's drawing hasn't been sent yet.
 let drawing = false;
+// Set by round_start; imposters get the Flash button while drawing.
+let isImposter = false;
 
 // Shows the prompt (or that this player is the imposter) until the game says to draw.
 function startReveal(m) {
+  // The colour changes every round; it's only used for the brush, never shown as text.
   color = PLAYER_COLORS[m.color] || "#ffffff";
   const imposter = !!m.is_imposter;
 
   // Everyone sees the same layout; the imposter just gets this text in place of the prompt.
-  const roleText = "You are " + (m.color || "a player");
   const promptText = imposter ? "You are the imposter!" : m.prompt || "";
-
-  const revealRole = $("#reveal-role");
-  revealRole.style.color = color;
-  revealRole.textContent = roleText;
   $("#reveal-prompt").textContent = promptText;
 
-  // Same info, smaller, stays visible above the canvas while drawing.
-  const role = $("#role");
-  role.style.borderColor = color;
-  role.textContent = roleText;
+  // Same text, smaller, stays visible above the canvas while drawing.
   $("#prompt").textContent = imposter ? promptText : promptText ? "Draw: " + promptText : "";
+
+  isImposter = imposter;
 
   // The game shows the countdown on the main screen and sends "draw_start" when it ends.
   inRound = true;
@@ -165,12 +162,16 @@ function showWait(text) {
 }
 
 // Drawing phase: the canvas starts with what other players already drew on the drawing this
-// phone got (empty in round 1); role and prompt were filled in by startReveal.
+// phone got (empty in round 1); the prompt was filled in by startReveal.
 function startDrawing(m) {
   base = Array.isArray(m.base) ? m.base : [];
   strokes = [];
   current = null;
   drawing = true;
+  // One flash per round: shown again (and usable) at the start of each drawing stage.
+  const flashBtn = $("#flash-btn");
+  flashBtn.hidden = !isImposter;
+  flashBtn.disabled = false;
   show("draw");
 }
 
@@ -329,6 +330,11 @@ SIZES.forEach((size) => {
 
 $("#undo-btn").onclick = () => { strokes.pop(); redraw(); };
 $("#clear-btn").onclick = () => { strokes = []; redraw(); };
+
+// Imposter's Flash: the game turns every other phone white for a moment.
+$("#flash-btn").onclick = () => {
+  if (send({ type: "flash" })) $("#flash-btn").disabled = true;
+};
 
 $("#send-btn").onclick = () => {
   if (!strokes.length) return;

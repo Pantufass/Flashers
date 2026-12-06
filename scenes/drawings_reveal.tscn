@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/drawings_reveal.gd" id="1_reveal"]
+[ext_resource type="Script" path="res://scripts/drawings_reveal.gd" id="1_reveal"]
+[ext_resource type="Script" path="res://scripts/drawing_view.gd" id="2_view"]
 
 [node name="DrawingsReveal" type="Control"]
 layout_mode = 3
@@ -11,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reveal")
 
-[node name="Layout" type="VBoxContainer" parent="."]
+[node name="Slideshow" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,13 +25,43 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Layout"]
+[node name="Counter" type="Label" parent="Slideshow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "1 / 1"
+horizontal_alignment = 1
+
+[node name="View" type="Control" parent="Slideshow"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_view")
+
+[node name="Artists" type="HBoxContainer" parent="Slideshow"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 40
+
+[node name="Final" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = -20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Final"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Drawings"
 horizontal_alignment = 1
 
-[node name="Grid" type="GridContainer" parent="Layout"]
+[node name="Grid" type="GridContainer" parent="Final"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
@@ -38,7 +69,12 @@ theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 16
 columns = 3
 
-[node name="BackButton" type="Button" parent="Layout"]
+[node name="Players" type="HBoxContainer" parent="Final"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 32
+
+[node name="BackButton" type="Button" parent="Final"]
 custom_minimum_size = Vector2(260, 50)
 layout_mode = 2
 size_flags_horizontal = 4
