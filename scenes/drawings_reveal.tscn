@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dx7tn6mwb87co" path="res://scripts/drawings_reveal.gd" id="1_reveal"]
 [ext_resource type="Script" uid="uid://bi4g2pc7jv0v4" path="res://scripts/drawing_view.gd" id="2_view"]
 [ext_resource type="AudioStream" uid="uid://bivobxywj56js" path="res://Assets/Sound/RoundOver.mp3" id="3_h0o8m"]
+[ext_resource type="AudioStream" uid="uid://bl2ngn3mg36ni" path="res://Assets/Sound/ImposterSong.mp3" id="4_st0sm"]
 
 [node name="DrawingsReveal" type="Control" unique_id=774483939]
 layout_mode = 3
@@ -84,4 +85,8 @@ text = "Back to lobby"
 
 [node name="SceneFinished" type="AudioStreamPlayer" parent="." unique_id=1573534312]
 stream = ExtResource("3_h0o8m")
+autoplay = true
+
+[node name="BackgroundSong" type="AudioStreamPlayer" parent="." unique_id=2137596805]
+stream = ExtResource("4_st0sm")
 autoplay = true
