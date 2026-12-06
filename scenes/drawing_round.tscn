@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://bmo7el52qpr3l" path="res://Assets/bg/star5.png" id="7_ybm1f"]
 [ext_resource type="Texture2D" uid="uid://cc4nclidaft6r" path="res://Assets/bg/star11.png" id="8_owru2"]
 [ext_resource type="AudioStream" uid="uid://5lp1mdy85ng" path="res://Assets/Sound/Timer_Beep_2.mp3" id="12_e10ud"]
+[ext_resource type="AudioStream" uid="uid://f2ennep6wiem" path="res://Assets/Sound/GameplayMusic.mp3" id="13_ck0rw"]
 [ext_resource type="AudioStream" uid="uid://5bxjox2wap1g" path="res://Assets/Sound/PageSwitch.mp3" id="13_e10ud"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qxvna"]
@@ -180,3 +181,7 @@ stream = ExtResource("12_e10ud")
 
 [node name="PageSwitch" type="AudioStreamPlayer" parent="." unique_id=990724544]
 stream = ExtResource("13_e10ud")
+
+[node name="GameplayMusic" type="AudioStreamPlayer" parent="." unique_id=1704837148]
+stream = ExtResource("13_ck0rw")
+autoplay = true
