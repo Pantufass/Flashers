@@ -1,10 +1,33 @@
 [gd_scene format=3 uid="uid://bjct6mw1kki1i"]
 
 [ext_resource type="Script" uid="uid://dx7tn6mwb87co" path="res://scripts/drawings_reveal.gd" id="1_reveal"]
-[ext_resource type="Texture2D" uid="uid://dxo8kd8vcvvaa" path="res://Assets/bg/bg.laptop.png" id="2_4ul3j"]
+[ext_resource type="Texture2D" uid="uid://dxo8kd8vcvvaa" path="res://Assets/bg/bg.laptop.png" id="2_1iguw"]
 [ext_resource type="Script" uid="uid://bi4g2pc7jv0v4" path="res://scripts/drawing_view.gd" id="2_view"]
+[ext_resource type="Texture2D" uid="uid://dm6wjx7eoacil" path="res://Assets/bg/star1.png" id="3_ea0li"]
 [ext_resource type="AudioStream" uid="uid://bivobxywj56js" path="res://Assets/Sound/RoundOver.mp3" id="3_h0o8m"]
 [ext_resource type="AudioStream" uid="uid://bl2ngn3mg36ni" path="res://Assets/Sound/ImposterSong.mp3" id="4_st0sm"]
+[ext_resource type="Texture2D" uid="uid://cy216tn2gtifn" path="res://Assets/bg/star2.png" id="4_uwa2p"]
+[ext_resource type="Texture2D" uid="uid://dt6kyt5gfuu3q" path="res://Assets/bg/star3.png" id="5_uj3y0"]
+[ext_resource type="Texture2D" uid="uid://dygapn0gsy0jb" path="res://Assets/bg/star4.png" id="6_fbym6"]
+[ext_resource type="Texture2D" uid="uid://bmo7el52qpr3l" path="res://Assets/bg/star5.png" id="7_hag3j"]
+[ext_resource type="Texture2D" uid="uid://cc4nclidaft6r" path="res://Assets/bg/star11.png" id="8_w5rrv"]
+[ext_resource type="FontFile" uid="uid://btdwlqmpleqhy" path="res://Assets/Fonts/DynaPuff-Bold.ttf" id="9_1k8u1"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_1t52o"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(580, 300, 1)
+spread = 180.0
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+angular_velocity_min = -15.000016
+angular_velocity_max = 14.999984
+gravity = Vector3(0, 0, 0)
+scale_min = 0.01
+scale_max = 0.02
+turbulence_enabled = true
+turbulence_noise_strength = 0.3
+turbulence_noise_scale = 2.0
 
 [node name="DrawingsReveal" type="Control" unique_id=774483939]
 layout_mode = 3
@@ -15,10 +38,72 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reveal")
 
-[node name="Bg_laptop" type="Sprite2D" parent="." unique_id=81742026]
-position = Vector2(577.99994, 329.5)
-scale = Vector2(0.23790325, 0.19412771)
-texture = ExtResource("2_4ul3j")
+[node name="Bg_laptop" type="Sprite2D" parent="." unique_id=1737586307]
+position = Vector2(564.5, 322.00006)
+scale = Vector2(0.24576613, 0.19783354)
+texture = ExtResource("2_1iguw")
+
+[node name="Background Stars" type="Node2D" parent="." unique_id=74394065]
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Background Stars" unique_id=1618715413]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("3_ea0li")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_1t52o")
+
+[node name="GPUParticles2D2" type="GPUParticles2D" parent="Background Stars" unique_id=262050055]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("4_uwa2p")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_1t52o")
+
+[node name="GPUParticles2D3" type="GPUParticles2D" parent="Background Stars" unique_id=2062018328]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("5_uj3y0")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_1t52o")
+
+[node name="GPUParticles2D4" type="GPUParticles2D" parent="Background Stars" unique_id=218874545]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("6_fbym6")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_1t52o")
+
+[node name="GPUParticles2D5" type="GPUParticles2D" parent="Background Stars" unique_id=75733365]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("7_hag3j")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_1t52o")
+
+[node name="GPUParticles2D6" type="GPUParticles2D" parent="Background Stars" unique_id=1175283341]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("8_w5rrv")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_1t52o")
 
 [node name="Slideshow" type="VBoxContainer" parent="." unique_id=44125442]
 layout_mode = 1
@@ -35,6 +120,7 @@ theme_override_constants/separation = 10
 
 [node name="Counter" type="Label" parent="Slideshow" unique_id=1193009433]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("9_1k8u1")
 theme_override_font_sizes/font_size = 32
 text = "1 / 1"
 horizontal_alignment = 1
@@ -65,6 +151,7 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Final" unique_id=659465667]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("9_1k8u1")
 theme_override_font_sizes/font_size = 48
 text = "Drawings"
 horizontal_alignment = 1

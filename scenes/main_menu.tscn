@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://cc4nclidaft6r" path="res://Assets/bg/star11.png" id="13_qywvv"]
 [ext_resource type="FontFile" uid="uid://btdwlqmpleqhy" path="res://Assets/Fonts/DynaPuff-Bold.ttf" id="20_8egab"]
 [ext_resource type="Texture2D" uid="uid://ckw1ghjvgxekd" path="res://Assets/bg/logo.nice.png" id="22_svtp6"]
+[ext_resource type="AudioStream" uid="uid://yq0vaihq2gvx" path="res://Assets/Sound/MainMenu_Music.mp3" id="23_1dfpl"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_3wgol"]
 particle_flag_disable_z = true
@@ -153,19 +154,19 @@ vertical_alignment = 1
 
 [node name="StartButton" type="TextureButton" parent="Lobby" unique_id=1489203716]
 layout_mode = 0
-offset_left = 720.0
-offset_top = 400.0
-offset_right = 1020.0
-offset_bottom = 612.0
+offset_left = 677.0
+offset_top = 332.0
+offset_right = 977.0
+offset_bottom = 544.0
 texture_normal = ExtResource("4_start")
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="PlayerSlots" type="GridContainer" parent="." unique_id=1427369085]
-offset_left = 21.0
-offset_top = 158.0
-offset_right = 716.71423
-offset_bottom = 820.0
+offset_left = 4.000002
+offset_top = 1.0000153
+offset_right = 723.99994
+offset_bottom = 887.28564
 scale = Vector2(0.7, 0.7)
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 16
@@ -197,10 +198,10 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="Links" type="VBoxContainer" parent="." unique_id=840555734]
-offset_left = 674.0
-offset_top = 195.0
-offset_right = 1074.0
-offset_bottom = 445.0
+offset_left = 300.0
+offset_top = 370.0
+offset_right = 700.00037
+offset_bottom = 619.99994
 theme_override_constants/separation = 6
 script = ExtResource("6_oa1go")
 
@@ -229,6 +230,10 @@ label_settings = SubResource("LabelSettings_flqon")
 horizontal_alignment = 1
 
 [node name="Logo_nice" type="Sprite2D" parent="." unique_id=643574854]
-position = Vector2(552, 108.00001)
-scale = Vector2(0.09294354, 0.07511403)
+position = Vector2(831, 208.00003)
+scale = Vector2(0.14488257, 0.11708951)
 texture = ExtResource("22_svtp6")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=19791367]
+stream = ExtResource("23_1dfpl")
+autoplay = true
