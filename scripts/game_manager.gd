@@ -222,12 +222,18 @@ func _on_prompt_stage_started(round_number: int) -> void:
 	print("Round ", round_number, " handout (peer -> drawing): ", assignment)
 
 
-# Frees every colour and gives each game player a random one (no two the same).
+# Each game player keeps the same colour every round: only players without one yet get a
+# random free colour (no two the same). Colours are freed again by clear() at a new game.
 func _assign_round_colors() -> void:
-	for color in colors:
-		colors[color] = true
+	# Previous version: freed every colour and gave everyone a new random one each round.
+	#for color in colors:
+	#	colors[color] = true
+	#for id in game_order:
+	#	add_color_to_player(game_players[id])
 	for id in game_order:
-		add_color_to_player(game_players[id])
+		var player: Player = game_players[id]
+		if player.color == Player.ColorEnum.NONE:
+			add_color_to_player(player)
 
 
 # Round 1: everyone gets their own drawing. Later rounds: everyone gets a drawing they
