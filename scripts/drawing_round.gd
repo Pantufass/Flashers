@@ -56,7 +56,7 @@ func start_drawing_stage() -> void:
 	$PromptVisuals.hide()
 	$DrawingVisuals.show()
 
-	round_duration = current_round * 5.0
+	round_duration = current_round * 5.0 + 2.0
 
 	$TimerLabel.text = str(int(round_duration))
 	$DrawingTimer.start(round_duration)

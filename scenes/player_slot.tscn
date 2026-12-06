@@ -18,18 +18,20 @@ script = ExtResource("1_ciicq")
 
 [node name="Avatar" type="TextureRect" parent="." unique_id=893886051]
 layout_mode = 0
-offset_right = 163.0
-offset_bottom = 173.0
+offset_left = 24.5
+offset_top = 10.0
+offset_right = 132.0
+offset_bottom = 138.0
 texture = ExtResource("1_43da5")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="PlayerName" type="Label" parent="." unique_id=209722853]
 layout_mode = 0
-offset_left = -16.0
-offset_top = 149.0
-offset_right = 191.0
-offset_bottom = 207.0
+offset_left = -19.5
+offset_top = 115.0
+offset_right = 187.5
+offset_bottom = 173.0
 text = "Player 1"
 label_settings = ExtResource("4_qskhd")
 horizontal_alignment = 1
