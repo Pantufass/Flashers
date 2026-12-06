@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://dygapn0gsy0jb" path="res://Assets/bg/star4.png" id="11_svtp6"]
 [ext_resource type="Texture2D" uid="uid://bmo7el52qpr3l" path="res://Assets/bg/star5.png" id="12_1dfpl"]
 [ext_resource type="Texture2D" uid="uid://cc4nclidaft6r" path="res://Assets/bg/star11.png" id="13_qywvv"]
+[ext_resource type="FontFile" uid="uid://btdwlqmpleqhy" path="res://Assets/Fonts/DynaPuff-Bold.ttf" id="20_8egab"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_3wgol"]
 particle_flag_disable_z = true
@@ -35,6 +36,10 @@ scale_max = 0.02
 turbulence_enabled = true
 turbulence_noise_strength = 0.3
 turbulence_noise_scale = 2.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_flqon"]
+font = ExtResource("20_8egab")
+font_size = 20
 
 [node name="MainMenu" type="Node2D" unique_id=1810338099]
 
@@ -180,21 +185,20 @@ layout_mode = 2
 [node name="PlayerSlot6" parent="PlayerSlots" unique_id=2106745249 instance=ExtResource("2_ekxnf")]
 layout_mode = 2
 
-[node name="Links" type="Control" parent="." unique_id=840555734]
+[node name="Links" type="VBoxContainer" parent="." unique_id=840555734]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 4.0
-offset_top = 2.0
-offset_right = 44.0
-offset_bottom = 42.0
+offset_left = 674.0
+offset_top = 195.0
+offset_right = 1074.0
+offset_bottom = 445.0
+theme_override_constants/separation = 6
 script = ExtResource("6_oa1go")
 
 [node name="QRCodeRect" type="TextureRect" parent="Links" unique_id=1583924596]
-layout_mode = 0
-offset_left = 752.0
-offset_top = 193.0
-offset_right = 956.0
-offset_bottom = 397.0
+custom_minimum_size = Vector2(204, 204)
+layout_mode = 2
+size_flags_horizontal = 4
 expand_mode = 1
 script = ExtResource("4_rtw2f")
 auto_update = false
@@ -211,8 +215,6 @@ quiet_zone_size = 4
 metadata/_custom_type_script = "uid://dynulhnyq5hpq"
 
 [node name="URL" type="Label" parent="Links" unique_id=235782817]
-layout_mode = 0
-offset_left = 754.0
-offset_top = 404.0
-offset_right = 794.0
-offset_bottom = 427.0
+layout_mode = 2
+label_settings = SubResource("LabelSettings_flqon")
+horizontal_alignment = 1
