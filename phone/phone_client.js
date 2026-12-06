@@ -97,6 +97,14 @@ function handle(m) {
   if (m.type === "draw_start" && inRound) startDrawing(m);
   if (m.type === "draw_end") endDrawing();
   if (m.type === "flash") flash(m.duration);
+  if (m.type === "lobby") backToLobby();
+}
+
+// The game went back to its lobby: wait there for the next game to start.
+function backToLobby() {
+  inRound = false;
+  drawing = false;
+  showWait("Waiting for the game to start…");
 }
 
 // Turns the whole screen white for `seconds` (Godot sends "duration" in seconds).

@@ -5,8 +5,8 @@ extends Control
 
 const MAX_DRAWING_WIDTH := 320.0
 const MAX_COLUMNS := 3
-# Space taken by the margins and title, plus each card's prompt and names rows.
-const RESERVED_SIZE := Vector2(40.0, 100.0)
+# Space taken by the margins, title and back button, plus each card's prompt and names rows.
+const RESERVED_SIZE := Vector2(40.0, 170.0)
 const CARD_TEXT_HEIGHT := 70.0
 
 # Same shades the phones draw with.
@@ -23,6 +23,7 @@ const PLAYER_COLORS := {
 
 
 func _ready() -> void:
+	$Layout/BackButton.pressed.connect(GameManager.return_to_lobby)
 	var count := GameManager.drawings.size()
 	grid.columns = clampi(count, 1, MAX_COLUMNS)
 	var drawing_size := _fit_drawing_size(grid.columns, ceili(float(count) / grid.columns))

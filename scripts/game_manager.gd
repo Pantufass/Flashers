@@ -17,6 +17,7 @@ const DRAWING_ROUND_SCENE := "res://scenes/drawing_round.tscn"
 # After the last round, how long to wait for phones that haven't sent their drawing yet.
 const SUBMIT_GRACE_SECONDS := 3.0
 const DRAWINGS_SCENE := "res://scenes/drawings_reveal.tscn"
+const LOBBY_SCENE := "res://scenes/main_menu.tscn"
 
 var phase := Phase.LOBBY
 var grace_timer := Timer.new()
@@ -39,6 +40,9 @@ var submitted: Array[Dictionary] = []
 # Round whose drawing stage ran last. Drawings sent when its time runs out arrive after the
 # next prompt stage has already started, so they're filed under this, not current_round.
 var drawing_round_number := 0
+
+# key: number of players, value: number of imposters for that player count.
+var imposter_count: Dictionary[int, int] = {3: 1, 4: 1, 5: 2, 6: 2}
 
 var MAX_PLAYERS: int = 6
 var players: Dictionary[int, Player] = {}
@@ -286,6 +290,16 @@ func show_drawings() -> void:
 	print("Showing ", drawings.size(), " drawings.")
 
 
+# Reveal's "Back to lobby": phones go back to waiting and the main menu shows who's in.
+func return_to_lobby() -> void:
+	if phase != Phase.SHOWING:
+		return
+	phase = Phase.LOBBY
+	send_to_joined({"type": "lobby"})
+	get_tree().change_scene_to_file(LOBBY_SCENE)
+	print("Back to the lobby.")
+
+
 func send_to_joined(data: Dictionary) -> void:
 	for player in get_joined_players():
 		Net.ws.send_to(int(player.connection_id), data)
@@ -324,11 +338,15 @@ func set_imposter() -> void:
 	var joined := get_joined_players()
 	if joined.is_empty():
 		print("No players available to set as imposter.")
-	else:
-		var imposter: Player = joined.pick_random()
+		return
+	var count: int = imposter_count.get(joined.size(), 1)
+	var candidates := joined.duplicate()
+	candidates.shuffle()
+	var names := PackedStringArray()
+	for imposter in candidates.slice(0, count):
 		imposter.is_imposter = true
-		print("Player ", imposter.player_name, " is the imposter.")
-
+		names.append(imposter.player_name)
+	print("Imposters: ", ", ".join(names))
 
 func clear() -> void:
 	for player in players.values():

@@ -37,3 +37,10 @@ size_flags_vertical = 6
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 16
 columns = 3
+
+[node name="BackButton" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(260, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 28
+text = "Back to lobby"
