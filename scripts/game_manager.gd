@@ -23,10 +23,10 @@ const IMPOSTER_FLASH_SECONDS := 1.5
 var phase := Phase.LOBBY
 var grace_timer := Timer.new()
 
-# {"prompt": String, "strokes": Array, "artists": Array, "artist_colors": Array}.
+# One drawing per player who started the game. Each is passed to a different player every
+# round, who draws on top of it: {"prompt": String, "strokes": Array, "artists": Array}.
 # Strokes are the phones' {c: colour, w: width, p: [x, y, ...]} in a 1000x750 space;
-# artists are the peer ids who drew on it, in round order, and artist_colors the
-
+# artists are the peer ids who drew on it, in round order.
 var drawings: Array[Dictionary] = []
 # The players this game started with, by peer id, in a random order that sets who gets which drawing.
 var game_order: Array[int] = []
@@ -36,9 +36,6 @@ var assignments: Array[Dictionary] = []
 # Offset into game_order used for each round's handout; no two rounds share one,
 # so nobody gets a drawing they've already drawn on.
 var used_shifts: Array[int] = []
-# For each round: peer id -> Player.ColorEnum that player draws with. Colours are re-rolled
-# every round, and a drawing can arrive after the next round's re-roll, so it's kept per round.
-var round_colors: Array[Dictionary] = []
 # For each round: peer ids that have sent their part.
 var submitted: Array[Dictionary] = []
 # Round whose drawing stage ran last. Drawings sent when its time runs out arrive after the
@@ -160,9 +157,6 @@ func _input(event: InputEvent) -> void:
 		start_game()
 
 
-# Lobby Start: the imposter stays the same for every round of the game; colours are
-# handed out again at the start of each round. The DrawingRound scene then runs the
-# rounds and signals each stage.
 func start_game() -> void:
 	if phase != Phase.LOBBY and phase != Phase.SHOWING:
 		return
@@ -184,10 +178,9 @@ func start_game() -> void:
 	drawings.clear()
 	for i in game_order.size():
 		var prompt := str(prompts[i % prompts.size()]) if not prompts.is_empty() else ""
-		drawings.append({"prompt": prompt, "strokes": [], "artists": [], "artist_colors": []})
+		drawings.append({"prompt": prompt, "strokes": [], "artists": []})
 
 	assignments.clear()
-	round_colors.clear()
 	used_shifts.clear()
 	submitted.clear()
 	drawing_round_number = 0
@@ -203,8 +196,7 @@ func _on_prompt_stage_started(round_number: int) -> void:
 	var assignment := _hand_out_drawings(round_number)
 	assignments.resize(round_number)
 	assignments[round_number - 1] = assignment
-	round_colors.resize(round_number)
-	round_colors[round_number - 1] = _assign_round_colors()
+	_assign_round_colors()
 	submitted.resize(round_number)
 	submitted[round_number - 1] = {}
 	for id in assignment:
@@ -215,16 +207,11 @@ func _on_prompt_stage_started(round_number: int) -> void:
 
 
 # Frees every colour and gives each game player a random one (no two the same).
-# Returns peer id -> Player.ColorEnum for this round.
-func _assign_round_colors() -> Dictionary:
+func _assign_round_colors() -> void:
 	for color in colors:
 		colors[color] = true
-	var result := {}
 	for id in game_order:
-		var player: Player = game_players[id]
-		add_color_to_player(player)
-		result[id] = player.color
-	return result
+		add_color_to_player(game_players[id])
 
 
 # Round 1: everyone gets their own drawing. Later rounds: everyone gets a drawing they
@@ -290,7 +277,6 @@ func store_drawing(id: int, strokes: Array) -> void:
 	var drawing: Dictionary = drawings[assignment[id]]
 	drawing["strokes"].append_array(strokes)
 	drawing["artists"].append(id)
-	drawing["artist_colors"].append(round_colors[drawing_round_number - 1].get(id, Player.ColorEnum.NONE))
 	# Only true after the final round; between rounds the next prompt stage has already started.
 	if phase == Phase.DRAWING_DONE and all_drawings_in():
 		show_drawings()

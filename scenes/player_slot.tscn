@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bw3gt8kmfhn00"]
 
 [ext_resource type="Texture2D" uid="uid://cqr6lfp63lpyi" path="res://resources/Emoji 1.png" id="1_43da5"]
-[ext_resource type="Script" uid="uid://cwj81buuric25" path="res://scenes/player_slot.gd" id="1_ciicq"]
+[ext_resource type="Script" uid="uid://cwj81buuric25" path="res://scripts/player_slot.gd" id="1_ciicq"]
 [ext_resource type="LabelSettings" uid="uid://c8duxpk33bss" path="res://resources/Title.tres" id="4_qskhd"]
 
 [node name="PlayerSlot" type="Control" unique_id=1066542544]

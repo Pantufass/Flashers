@@ -1,57 +1,95 @@
 extends Control
 
-# End of the game: every finished drawing, with its prompt above it and the players who
-# drew on it below (in their colours, in the order they drew).
+# End of the game, in two parts:
+# 1. Slideshow: each finished drawing on its own for SLIDE_SECONDS, with the avatars of the
+#    players who drew on it in a random order, so the order doesn't give away who drew first.
+# 2. Every drawing together in a grid, without prompts or names, with every player in a line
+#    below it (in a random order, so it doesn't match the drawings) and the button back to the lobby.
 
+const SLIDE_SECONDS := 12.0
+const AVATAR_SIZE := Vector2(110, 110)
+# Smaller avatars in the final screen's row of players, to leave room for the drawings.
+const FINAL_AVATAR_SIZE := Vector2(80, 80)
 const MAX_DRAWING_WIDTH := 320.0
 const MAX_COLUMNS := 3
-# Space taken by the margins, title and back button, plus each card's prompt and names rows.
-const RESERVED_SIZE := Vector2(40.0, 170.0)
-const CARD_TEXT_HEIGHT := 70.0
+# Space taken by the margins, title, row of players and back button around the final grid.
+const RESERVED_SIZE := Vector2(40.0, 290.0)
 
-# Same shades the phones draw with.
-const PLAYER_COLORS := {
-	Player.ColorEnum.RED: Color("#e53935"),
-	Player.ColorEnum.GREEN: Color("#43a047"),
-	Player.ColorEnum.BLUE: Color("#1e88e5"),
-	Player.ColorEnum.PURPLE: Color("#ab47bc"),
-	Player.ColorEnum.ORANGE: Color("#fb8c00"),
-	Player.ColorEnum.PINK: Color("#ec407a"),
-}
+@onready var slideshow: VBoxContainer = $Slideshow
+@onready var counter: Label = $Slideshow/Counter
+@onready var slide_view: DrawingView = $Slideshow/View
+@onready var artists_row: HBoxContainer = $Slideshow/Artists
+@onready var final: VBoxContainer = $Final
+@onready var grid: GridContainer = $Final/Grid
+@onready var players_row: HBoxContainer = $Final/Players
 
-@onready var grid: GridContainer = $Layout/Grid
+var slide_index := -1
+var slide_timer := Timer.new()
 
 
 func _ready() -> void:
-	$Layout/BackButton.pressed.connect(GameManager.return_to_lobby)
+	$Final/BackButton.pressed.connect(GameManager.return_to_lobby)
+	slide_timer.one_shot = true
+	slide_timer.timeout.connect(_show_next_slide)
+	add_child(slide_timer)
+	_show_next_slide()
+
+
+# Shows the next drawing for SLIDE_SECONDS; after the last one, shows them all together.
+func _show_next_slide() -> void:
+	slide_index += 1
+	var drawings: Array[Dictionary] = GameManager.drawings
+	if slide_index >= drawings.size():
+		_show_all()
+		return
+
+	var drawing: Dictionary = drawings[slide_index]
+	counter.text = "%d / %d" % [slide_index + 1, drawings.size()]
+	slide_view.strokes = drawing["strokes"]
+
+	for child in artists_row.get_children():
+		child.queue_free()
+	var artists: Array = drawing["artists"].duplicate()
+	artists.shuffle()
+	for id in artists:
+		var player: Player = GameManager.game_players.get(id)
+		if player != null:
+			artists_row.add_child(_make_artist(player, AVATAR_SIZE))
+
+	slide_timer.start(SLIDE_SECONDS)
+
+
+# A player's lobby avatar with their name under it.
+func _make_artist(player: Player, avatar_size: Vector2) -> Control:
+	var box := VBoxContainer.new()
+	var avatar := TextureRect.new()
+	avatar.texture = player.get_avatar()
+	avatar.custom_minimum_size = avatar_size
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	box.add_child(avatar)
+	box.add_child(_make_label(player.player_name, 20))
+	return box
+
+
+# The final screen: every drawing in a grid, nothing else on the cards, and everyone who
+# played in one line under it, shuffled.
+func _show_all() -> void:
+	slideshow.hide()
+	final.show()
 	var count := GameManager.drawings.size()
 	grid.columns = clampi(count, 1, MAX_COLUMNS)
 	var drawing_size := _fit_drawing_size(grid.columns, ceili(float(count) / grid.columns))
 	for drawing in GameManager.drawings:
-		grid.add_child(_make_card(drawing, drawing_size))
+		var view := DrawingView.new()
+		view.custom_minimum_size = drawing_size
+		view.strokes = drawing["strokes"]
+		grid.add_child(view)
 
-
-func _make_card(drawing: Dictionary, drawing_size: Vector2) -> Control:
-	var card := VBoxContainer.new()
-	card.add_child(_make_label(drawing["prompt"], 24, Color.WHITE))
-
-	var view := DrawingView.new()
-	view.custom_minimum_size = drawing_size
-	view.strokes = drawing["strokes"]
-	card.add_child(view)
-
-	# Names of everyone who drew on it, each in the colour they drew with in that round.
-	var names := HBoxContainer.new()
-	names.alignment = BoxContainer.ALIGNMENT_CENTER
-	names.add_theme_constant_override("separation", 12)
-	var artists: Array = drawing["artists"]
-	var artist_colors: Array = drawing["artist_colors"]
-	for i in artists.size():
-		var player: Player = GameManager.game_players.get(artists[i])
-		if player != null:
-			names.add_child(_make_label(player.player_name, 20, PLAYER_COLORS.get(artist_colors[i], Color.WHITE)))
-	card.add_child(names)
-	return card
+	var everyone: Array = GameManager.game_players.values()
+	everyone.shuffle()
+	for player in everyone:
+		players_row.add_child(_make_artist(player, FINAL_AVATAR_SIZE))
 
 
 # Largest 4:3 drawing size that fits the grid on screen.
@@ -60,16 +98,15 @@ func _fit_drawing_size(columns: int, rows: int) -> Vector2:
 	var width := MAX_DRAWING_WIDTH
 	width = minf(width, (space.x - grid.get_theme_constant("h_separation") * columns) / columns)
 	if rows > 0:
-		var height := (space.y - grid.get_theme_constant("v_separation") * rows) / rows - CARD_TEXT_HEIGHT
+		var height := (space.y - grid.get_theme_constant("v_separation") * rows) / rows
 		width = minf(width, height * 4.0 / 3.0)
 	width = maxf(width, 40.0)
 	return Vector2(width, width * 0.75)
 
 
-func _make_label(text: String, font_size: int, color: Color) -> Label:
+func _make_label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
 	return label
