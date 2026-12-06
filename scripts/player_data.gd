@@ -22,6 +22,8 @@ var player_name: String = ""
 var is_imposter: bool = false
 var connection_id: String = ""
 var color: ColorEnum = ColorEnum.NONE
+# Lobby avatar, picked the first time the player shows up there and kept from then on.
+var player_icon : Texture2D = null
 
 func _init(connect_id: String) -> void:
 	connecion_status = ConnectionStatusEnum.CONNECTING
@@ -30,6 +32,18 @@ func _init(connect_id: String) -> void:
 	connection_id = connect_id
 	color = ColorEnum.NONE
 
-func connect_player(name: String) -> void:
+func connect_player(new_name: String) -> void:
 	connecion_status = ConnectionStatusEnum.CONNECTED
-	player_name = name
+	player_name = new_name
+
+
+func has_avatar() -> bool:
+	return player_icon != null
+
+
+func get_avatar() -> Texture2D:
+	return player_icon
+
+
+func set_avatar(new_avatar: Texture2D) -> void:
+	player_icon = new_avatar

@@ -1,14 +1,43 @@
 [gd_scene format=3 uid="uid://cqkl4v65gdnu"]
 
 [ext_resource type="Script" uid="uid://j8ep1dhv71dv" path="res://scenes/drawing_round.gd" id="1_lkrsl"]
+[ext_resource type="Texture2D" uid="uid://dxo8kd8vcvvaa" path="res://Assets/bg/bg.laptop.png" id="2_hb8uj"]
+[ext_resource type="Texture2D" uid="uid://dm6wjx7eoacil" path="res://Assets/bg/star1.png" id="3_1del0"]
+[ext_resource type="FontFile" uid="uid://btdwlqmpleqhy" path="res://Assets/Fonts/DynaPuff-Bold.ttf" id="3_8dbqa"]
+[ext_resource type="Texture2D" uid="uid://cy216tn2gtifn" path="res://Assets/bg/star2.png" id="4_hdx3k"]
+[ext_resource type="FontFile" uid="uid://c31njxtcmw6st" path="res://Assets/Fonts/DynaPuff-VariableFont_wdth,wght.ttf" id="4_o5che"]
+[ext_resource type="Texture2D" uid="uid://dt6kyt5gfuu3q" path="res://Assets/bg/star3.png" id="5_e10ud"]
+[ext_resource type="FontFile" uid="uid://dbo6oekb4404v" path="res://Assets/Fonts/DynaPuff-Medium.ttf" id="5_mt2fa"]
+[ext_resource type="Texture2D" uid="uid://dygapn0gsy0jb" path="res://Assets/bg/star4.png" id="6_ck0rw"]
+[ext_resource type="Texture2D" uid="uid://bmo7el52qpr3l" path="res://Assets/bg/star5.png" id="7_ybm1f"]
+[ext_resource type="Texture2D" uid="uid://cc4nclidaft6r" path="res://Assets/bg/star11.png" id="8_owru2"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qxvna"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(580, 300, 1)
+spread = 180.0
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+angular_velocity_min = -15.000016
+angular_velocity_max = 14.999984
+gravity = Vector3(0, 0, 0)
+scale_min = 0.01
+scale_max = 0.02
+turbulence_enabled = true
+turbulence_noise_strength = 0.3
+turbulence_noise_scale = 2.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_2ppn4"]
+font = ExtResource("3_8dbqa")
 font_size = 247
 
 [sub_resource type="LabelSettings" id="LabelSettings_qxvna"]
+font = ExtResource("4_o5che")
 font_size = 58
 
 [sub_resource type="LabelSettings" id="LabelSettings_gaohu"]
+font = ExtResource("5_mt2fa")
 font_size = 83
 
 [node name="DrawingRound" type="Control" unique_id=1321702409]
@@ -20,15 +49,82 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lkrsl")
 
+[node name="Bg_laptop" type="Sprite2D" parent="." unique_id=1016185158]
+position = Vector2(577.99994, 329.5)
+scale = Vector2(0.23790325, 0.19412771)
+texture = ExtResource("2_hb8uj")
+
+[node name="Background Stars" type="Node2D" parent="." unique_id=184646295]
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Background Stars" unique_id=1478604673]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("3_1del0")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_qxvna")
+
+[node name="GPUParticles2D2" type="GPUParticles2D" parent="Background Stars" unique_id=552188072]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("4_hdx3k")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_qxvna")
+
+[node name="GPUParticles2D3" type="GPUParticles2D" parent="Background Stars" unique_id=1460502181]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("5_e10ud")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_qxvna")
+
+[node name="GPUParticles2D4" type="GPUParticles2D" parent="Background Stars" unique_id=61388869]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("6_ck0rw")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_qxvna")
+
+[node name="GPUParticles2D5" type="GPUParticles2D" parent="Background Stars" unique_id=1704238490]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("7_ybm1f")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_qxvna")
+
+[node name="GPUParticles2D6" type="GPUParticles2D" parent="Background Stars" unique_id=1769784291]
+position = Vector2(575, 312)
+scale = Vector2(1.0000001, 1)
+amount = 10
+texture = ExtResource("8_owru2")
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
+process_material = SubResource("ParticleProcessMaterial_qxvna")
+
 [node name="DrawingTimer" type="Timer" parent="." unique_id=994213822]
 wait_time = 10.0
 
 [node name="TimerLabel" type="Label" parent="." unique_id=1955319849]
 layout_mode = 0
-offset_left = 10.0
-offset_top = 201.0
-offset_right = 1160.0
-offset_bottom = 538.0
+offset_left = 1.0
+offset_top = 211.0
+offset_right = 1151.0
+offset_bottom = 548.0
 text = "10"
 label_settings = SubResource("LabelSettings_2ppn4")
 horizontal_alignment = 1
@@ -36,10 +132,10 @@ vertical_alignment = 1
 
 [node name="RoundLabel" type="Label" parent="." unique_id=2052867661]
 layout_mode = 0
-offset_left = 318.0
-offset_top = 45.0
-offset_right = 821.0
-offset_bottom = 124.0
+offset_left = 339.0
+offset_top = 51.0
+offset_right = 842.0
+offset_bottom = 130.0
 text = "Round 1 / 3"
 label_settings = SubResource("LabelSettings_qxvna")
 horizontal_alignment = 1
@@ -50,14 +146,16 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Label" type="Label" parent="PromptVisuals" unique_id=156185935]
+[node name="Label" type="RichTextLabel" parent="PromptVisuals" unique_id=843390730]
 layout_mode = 0
-offset_left = 157.0
-offset_top = 147.0
-offset_right = 1009.0
-offset_bottom = 261.0
-text = "CHECK YOUR PHONE!"
-label_settings = SubResource("LabelSettings_gaohu")
+offset_left = 170.0
+offset_top = 145.0
+offset_right = 1022.0
+offset_bottom = 259.0
+theme_override_fonts/normal_font = ExtResource("5_mt2fa")
+theme_override_font_sizes/normal_font_size = 70
+bbcode_enabled = true
+text = "[shake rate=3 level=10]CHECK YOUR PHONE![/shake]"
 horizontal_alignment = 1
 vertical_alignment = 1
 

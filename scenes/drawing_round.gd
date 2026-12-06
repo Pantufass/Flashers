@@ -9,8 +9,8 @@ enum Stage {
 var current_stage: Stage = Stage.PROMPT
 var current_round: int = 1
 
-var prompt_duration: float = 10.0
-var round_duration: float = 10.0
+var prompt_duration: float = 5.0
+var round_duration: float = 5.0
 
 const MAX_ROUNDS: int = 3
 
@@ -49,7 +49,7 @@ func start_drawing_stage() -> void:
 	$PromptVisuals.hide()
 	$DrawingVisuals.show()
 
-	round_duration = current_round * 10.0
+	round_duration = current_round * 5.0
 
 	$TimerLabel.text = str(int(round_duration))
 	$DrawingTimer.start(round_duration)

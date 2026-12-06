@@ -1,16 +1,14 @@
 extends Node
-signal players_changed
+signal players_changed(player: Player)
 signal reveal_started
 signal drawing_started
 signal drawing_ended
 
-# Emitted by the DrawingRound scene, which runs the rounds and their timers.
 signal drawing_time_up
 signal prompt_stage_started(round_number: int)
 signal drawing_stage_started(round_number: int)
 signal all_drawing_rounds_finished
 
-# Round the DrawingRound scene is on; it reads this when it loads and updates it each round.
 var current_round: int = 1
 
 enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE, SHOWING }
@@ -19,6 +17,7 @@ const DRAWING_ROUND_SCENE := "res://scenes/drawing_round.tscn"
 # After the last round, how long to wait for phones that haven't sent their drawing yet.
 const SUBMIT_GRACE_SECONDS := 3.0
 const DRAWINGS_SCENE := "res://scenes/drawings_reveal.tscn"
+const LOBBY_SCENE := "res://scenes/main_menu.tscn"
 
 var phase := Phase.LOBBY
 var grace_timer := Timer.new()
@@ -41,6 +40,9 @@ var submitted: Array[Dictionary] = []
 # Round whose drawing stage ran last. Drawings sent when its time runs out arrive after the
 # next prompt stage has already started, so they're filed under this, not current_round.
 var drawing_round_number := 0
+
+# key: number of players, value: number of imposters for that player count.
+var imposter_count: Dictionary[int, int] = {3: 1, 4: 1, 5: 2, 6: 2}
 
 var MAX_PLAYERS: int = 6
 var players: Dictionary[int, Player] = {}
@@ -73,8 +75,9 @@ func _on_peer_connected(id: int) -> void:
 
 func _on_peer_disconnected(id: int) -> void:
 	print("Phone disconnected: peer ", id)
+	var player: Player = players.get(id)
 	players.erase(id)
-	players_changed.emit()
+	players_changed.emit(player)
 
 func _on_message_received(id: int, data: Dictionary) -> void:
 	# The phone currently uses "type" for join and "t" for drawing submissions.
@@ -103,14 +106,15 @@ func _on_message_received(id: int, data: Dictionary) -> void:
 
 
 func add_player(player_id: int, player_name: String) -> Player:
-	if players.size() >= MAX_PLAYERS:
+	# Phones that connected but haven't joined don't take a seat, and neither does this one yet.
+	if get_joined_players().size() >= MAX_PLAYERS:
 		print("Cannot add player: Maximum number of players reached.")
 		return null
 	if player_id in players:
 		players[player_id].connect_player(player_name)
 		print("Added player: ", player_name)
 		print_players()
-		players_changed.emit()
+		players_changed.emit(players[player_id])
 		return players[player_id]
 	print("Player ID ", player_id, " not found in players dictionary.")
 	return null
@@ -123,7 +127,7 @@ func remove_player(player: Player) -> void:
 		print("Removed player: ", player.player_name)
 		print_players()
 
-		players_changed.emit()
+		players_changed.emit(player)
 
 
 # Players who have sent their name, in join order.
@@ -267,7 +271,6 @@ func store_drawing(id: int, strokes: Array) -> void:
 		show_drawings()
 
 
-# Whether every player still connected has sent their part for the round drawn last.
 func all_drawings_in() -> bool:
 	if drawing_round_number < 1:
 		return true
@@ -278,7 +281,6 @@ func all_drawings_in() -> bool:
 	return true
 
 
-# Switches to the scene that shows the finished drawings.
 func show_drawings() -> void:
 	if phase != Phase.DRAWING_DONE:
 		return
@@ -288,18 +290,26 @@ func show_drawings() -> void:
 	print("Showing ", drawings.size(), " drawings.")
 
 
+# Reveal's "Back to lobby": phones go back to waiting and the main menu shows who's in.
+func return_to_lobby() -> void:
+	if phase != Phase.SHOWING:
+		return
+	phase = Phase.LOBBY
+	send_to_joined({"type": "lobby"})
+	get_tree().change_scene_to_file(LOBBY_SCENE)
+	print("Back to the lobby.")
+
+
 func send_to_joined(data: Dictionary) -> void:
 	for player in get_joined_players():
 		Net.ws.send_to(int(player.connection_id), data)
 
 
-# Turns every joined phone's screen white for `duration` seconds.
 func flash_all(duration: float) -> void:
 	send_to_joined({"type": "flash", "duration": duration})
 	print("Flash sent for ", duration, "s.")
 
 
-# Each player gets their own message so imposter status stays private.
 func send_round_start(player_id: int, prompt: String) -> void:
 	var player: Player = players.get(player_id)
 	if player == null or player.connecion_status != Player.ConnectionStatusEnum.CONNECTED:
@@ -328,11 +338,15 @@ func set_imposter() -> void:
 	var joined := get_joined_players()
 	if joined.is_empty():
 		print("No players available to set as imposter.")
-	else:
-		var imposter: Player = joined.pick_random()
+		return
+	var count: int = imposter_count.get(joined.size(), 1)
+	var candidates := joined.duplicate()
+	candidates.shuffle()
+	var names := PackedStringArray()
+	for imposter in candidates.slice(0, count):
 		imposter.is_imposter = true
-		print("Player ", imposter.player_name, " is the imposter.")
-
+		names.append(imposter.player_name)
+	print("Imposters: ", ", ".join(names))
 
 func clear() -> void:
 	for player in players.values():

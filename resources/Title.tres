@@ -1,0 +1,7 @@
+[gd_resource type="LabelSettings" format=3 uid="uid://c8duxpk33bss"]
+
+[ext_resource type="FontFile" uid="uid://bjmwx83jefy2" path="res://Assets/font ideas/Cute Here.otf" id="1_p4em4"]
+
+[resource]
+font = ExtResource("1_p4em4")
+font_size = 60

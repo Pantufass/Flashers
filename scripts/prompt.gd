@@ -5,5 +5,15 @@ static var prompt_list: Array = [
     "cat",
     "car",
     "house",
-    "tree"
+    "tree",
+    "coffeetable",
+    "flower",
+    "bicycle",
+    "computer",
+    "phone",
+    "book",
+    "sitting",
+    "running",
+    "asteroid",
+    "sun",
 ]
