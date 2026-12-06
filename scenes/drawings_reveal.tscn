@@ -1,6 +1,7 @@
-[gd_scene format=3 uid="uid://crqoe5igto63i"]
+[gd_scene format=3 uid="uid://bjct6mw1kki1i"]
 
 [ext_resource type="Script" uid="uid://dx7tn6mwb87co" path="res://scripts/drawings_reveal.gd" id="1_reveal"]
+[ext_resource type="Texture2D" uid="uid://dxo8kd8vcvvaa" path="res://Assets/bg/bg.laptop.png" id="2_4ul3j"]
 [ext_resource type="Script" uid="uid://bi4g2pc7jv0v4" path="res://scripts/drawing_view.gd" id="2_view"]
 [ext_resource type="AudioStream" uid="uid://bivobxywj56js" path="res://Assets/Sound/RoundOver.mp3" id="3_h0o8m"]
 [ext_resource type="AudioStream" uid="uid://bl2ngn3mg36ni" path="res://Assets/Sound/ImposterSong.mp3" id="4_st0sm"]
@@ -13,6 +14,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reveal")
+
+[node name="Bg_laptop" type="Sprite2D" parent="." unique_id=81742026]
+position = Vector2(577.99994, 329.5)
+scale = Vector2(0.23790325, 0.19412771)
+texture = ExtResource("2_4ul3j")
 
 [node name="Slideshow" type="VBoxContainer" parent="." unique_id=44125442]
 layout_mode = 1
