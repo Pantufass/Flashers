@@ -40,14 +40,16 @@ func _make_card(drawing: Dictionary, drawing_size: Vector2) -> Control:
 	view.strokes = drawing["strokes"]
 	card.add_child(view)
 
-	# Names of everyone who drew on it, each in their colour.
+	# Names of everyone who drew on it, each in the colour they drew with in that round.
 	var names := HBoxContainer.new()
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.add_theme_constant_override("separation", 12)
-	for id in drawing["artists"]:
-		var player: Player = GameManager.game_players.get(id)
+	var artists: Array = drawing["artists"]
+	var artist_colors: Array = drawing["artist_colors"]
+	for i in artists.size():
+		var player: Player = GameManager.game_players.get(artists[i])
 		if player != null:
-			names.add_child(_make_label(player.player_name, 20, PLAYER_COLORS.get(player.color, Color.WHITE)))
+			names.add_child(_make_label(player.player_name, 20, PLAYER_COLORS.get(artist_colors[i], Color.WHITE)))
 	card.add_child(names)
 	return card
 

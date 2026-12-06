@@ -14,18 +14,19 @@ var current_round: int = 1
 enum Phase { LOBBY, REVEAL, DRAWING, DRAWING_DONE, SHOWING }
 
 const DRAWING_ROUND_SCENE := "res://scenes/drawing_round.tscn"
-# After the last round, how long to wait for phones that haven't sent their drawing yet.
-const SUBMIT_GRACE_SECONDS := 3.0
+const SUBMIT_GRACE_SECONDS := 1.0
 const DRAWINGS_SCENE := "res://scenes/drawings_reveal.tscn"
 const LOBBY_SCENE := "res://scenes/main_menu.tscn"
+# How long an imposter's flash blinds every phone.
+const IMPOSTER_FLASH_SECONDS := 1.5
 
 var phase := Phase.LOBBY
 var grace_timer := Timer.new()
 
-# One drawing per player who started the game. Each is passed to a different player every
-# round, who draws on top of it: {"prompt": String, "strokes": Array, "artists": Array}.
+# {"prompt": String, "strokes": Array, "artists": Array, "artist_colors": Array}.
 # Strokes are the phones' {c: colour, w: width, p: [x, y, ...]} in a 1000x750 space;
-# artists are the peer ids who drew on it, in round order.
+# artists are the peer ids who drew on it, in round order, and artist_colors the
+
 var drawings: Array[Dictionary] = []
 # The players this game started with, by peer id, in a random order that sets who gets which drawing.
 var game_order: Array[int] = []
@@ -35,11 +36,16 @@ var assignments: Array[Dictionary] = []
 # Offset into game_order used for each round's handout; no two rounds share one,
 # so nobody gets a drawing they've already drawn on.
 var used_shifts: Array[int] = []
+# For each round: peer id -> Player.ColorEnum that player draws with. Colours are re-rolled
+# every round, and a drawing can arrive after the next round's re-roll, so it's kept per round.
+var round_colors: Array[Dictionary] = []
 # For each round: peer ids that have sent their part.
 var submitted: Array[Dictionary] = []
 # Round whose drawing stage ran last. Drawings sent when its time runs out arrive after the
 # next prompt stage has already started, so they're filed under this, not current_round.
 var drawing_round_number := 0
+# Imposters (by peer id) who already used their flash this drawing stage: one flash each per round.
+var flashes_used: Dictionary[int, bool] = {}
 
 # key: number of players, value: number of imposters for that player count.
 var imposter_count: Dictionary[int, int] = {3: 1, 4: 1, 5: 2, 6: 2}
@@ -101,6 +107,8 @@ func _on_message_received(id: int, data: Dictionary) -> void:
 				"type": "test_ack",
 				"message": "Godot received the drawing submission."
 			})
+		"flash":
+			imposter_flash(id)
 		_:
 			print("Message received from peer ", id, ": ", data)
 
@@ -152,15 +160,14 @@ func _input(event: InputEvent) -> void:
 		start_game()
 
 
-# Lobby Start: colours and the imposter stay the same for every round of the game.
-# The DrawingRound scene then runs the rounds and signals each stage.
+# Lobby Start: the imposter stays the same for every round of the game; colours are
+# handed out again at the start of each round. The DrawingRound scene then runs the
+# rounds and signals each stage.
 func start_game() -> void:
 	if phase != Phase.LOBBY and phase != Phase.SHOWING:
 		return
 	clear()
 	var joined := get_joined_players()
-	for player in joined:
-		add_color_to_player(player)
 	set_imposter()
 
 	game_order.clear()
@@ -177,9 +184,10 @@ func start_game() -> void:
 	drawings.clear()
 	for i in game_order.size():
 		var prompt := str(prompts[i % prompts.size()]) if not prompts.is_empty() else ""
-		drawings.append({"prompt": prompt, "strokes": [], "artists": []})
+		drawings.append({"prompt": prompt, "strokes": [], "artists": [], "artist_colors": []})
 
 	assignments.clear()
+	round_colors.clear()
 	used_shifts.clear()
 	submitted.clear()
 	drawing_round_number = 0
@@ -188,13 +196,15 @@ func start_game() -> void:
 	get_tree().change_scene_to_file(DRAWING_ROUND_SCENE)
 
 
-# Prompt stage: hands out the drawings for this round and shows each player the prompt
-# of the drawing they got (or that they're the imposter).
+# Prompt stage: gives everyone a new random colour, hands out the drawings for this round
+# and shows each player the prompt of the drawing they got (or that they're the imposter).
 func _on_prompt_stage_started(round_number: int) -> void:
 	phase = Phase.REVEAL
 	var assignment := _hand_out_drawings(round_number)
 	assignments.resize(round_number)
 	assignments[round_number - 1] = assignment
+	round_colors.resize(round_number)
+	round_colors[round_number - 1] = _assign_round_colors()
 	submitted.resize(round_number)
 	submitted[round_number - 1] = {}
 	for id in assignment:
@@ -202,6 +212,19 @@ func _on_prompt_stage_started(round_number: int) -> void:
 		send_round_start(id, drawing["prompt"])
 	reveal_started.emit()
 	print("Round ", round_number, " handout (peer -> drawing): ", assignment)
+
+
+# Frees every colour and gives each game player a random one (no two the same).
+# Returns peer id -> Player.ColorEnum for this round.
+func _assign_round_colors() -> Dictionary:
+	for color in colors:
+		colors[color] = true
+	var result := {}
+	for id in game_order:
+		var player: Player = game_players[id]
+		add_color_to_player(player)
+		result[id] = player.color
+	return result
 
 
 # Round 1: everyone gets their own drawing. Later rounds: everyone gets a drawing they
@@ -227,6 +250,7 @@ func _hand_out_drawings(round_number: int) -> Dictionary:
 func _on_drawing_stage_started(round_number: int) -> void:
 	phase = Phase.DRAWING
 	drawing_round_number = round_number
+	flashes_used.clear()
 	var assignment: Dictionary = assignments[round_number - 1]
 	for id in assignment:
 		var drawing: Dictionary = drawings[assignment[id]]
@@ -266,6 +290,7 @@ func store_drawing(id: int, strokes: Array) -> void:
 	var drawing: Dictionary = drawings[assignment[id]]
 	drawing["strokes"].append_array(strokes)
 	drawing["artists"].append(id)
+	drawing["artist_colors"].append(round_colors[drawing_round_number - 1].get(id, Player.ColorEnum.NONE))
 	# Only true after the final round; between rounds the next prompt stage has already started.
 	if phase == Phase.DRAWING_DONE and all_drawings_in():
 		show_drawings()
@@ -308,6 +333,18 @@ func send_to_joined(data: Dictionary) -> void:
 func flash_all(duration: float) -> void:
 	send_to_joined({"type": "flash", "duration": duration})
 	print("Flash sent for ", duration, "s.")
+
+
+# An imposter pressed Flash on their phone: every joined phone goes white for a moment,
+# the imposter's own included, so the flash doesn't give away who sent it.
+# Ignored outside the drawing stage, from non-imposters, and after their one flash this round.
+func imposter_flash(id: int) -> void:
+	var player: Player = players.get(id)
+	if phase != Phase.DRAWING or player == null or not player.is_imposter or flashes_used.has(id):
+		return
+	flashes_used[id] = true
+	print(player.player_name, " used their flash.")
+	flash_all(IMPOSTER_FLASH_SECONDS)
 
 
 func send_round_start(player_id: int, prompt: String) -> void:

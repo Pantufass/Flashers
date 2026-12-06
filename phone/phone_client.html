@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Flashers</title>
-<link rel="stylesheet" href="phone_client.css?v=8">
+<link rel="stylesheet" href="phone_client.css?v=10">
 </head>
 <body>
 
@@ -26,14 +26,12 @@
 
 <!-- REVEAL: prompt or imposter, until the game sends draw_start -->
 <section id="s-reveal" class="screen">
-  <div id="reveal-role" class="reveal-role"></div>
   <div id="reveal-prompt" class="reveal-prompt"></div>
   <div class="countdown-label">Get ready to draw…</div>
 </section>
 
 <!-- DRAW -->
 <section id="s-draw" class="screen">
-  <div id="role" class="role"></div>
   <div id="prompt" class="prompt"></div>
   <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
   <!-- Brush thickness buttons, filled in by phone_client.js -->
@@ -41,6 +39,8 @@
   <div class="row">
     <button id="undo-btn" class="tool">↶</button>
     <button id="clear-btn" class="tool">🗑</button>
+    <!-- Imposters only: flashes everyone else's screen, once per round -->
+    <button id="flash-btn" class="tool flash-tool" hidden>⚡</button>
   </div>
   <button id="send-btn" class="big">Done</button>
 </section>
@@ -48,6 +48,6 @@
 <!-- FLASH: full-screen white, shown by flash() when the game sends "flash" -->
 <div id="flash"></div>
 
-<script src="phone_client.js?v=8"></script>
+<script src="phone_client.js?v=10"></script>
 </body>
 </html>
