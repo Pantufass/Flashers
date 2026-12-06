@@ -24,6 +24,8 @@ var connection_id: String = ""
 var color: ColorEnum = ColorEnum.NONE
 # Lobby avatar, picked the first time the player shows up there and kept from then on.
 var player_icon : Texture2D = null
+var believed_imposter_id : String = ""
+var imposter_votes: int = 0
 
 func _init(connect_id: String) -> void:
 	connecion_status = ConnectionStatusEnum.CONNECTING
@@ -47,3 +49,10 @@ func get_avatar() -> Texture2D:
 
 func set_avatar(new_avatar: Texture2D) -> void:
 	player_icon = new_avatar
+
+
+func vote_for(voted_player_id: String) -> void:
+	believed_imposter_id = voted_player_id
+
+func be_voted() -> void:
+	imposter_votes += 1
