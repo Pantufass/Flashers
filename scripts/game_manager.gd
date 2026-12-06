@@ -23,7 +23,7 @@ const IMPOSTER_FLASH_SECONDS := 1.5
 # Pause between the last drawing coming in and the reveal scene opening.
 const REVEAL_DELAY_SECONDS := 3.0
 # How long players have to vote (and change their vote) once the final screen is up.
-const VOTE_SECONDS := 30.0
+const VOTE_SECONDS := 60.0
 # While a player has at least this many votes their phone's vote screen stays white.
 const SUSPECT_VOTES := 2
 
