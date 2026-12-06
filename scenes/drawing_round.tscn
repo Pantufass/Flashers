@@ -61,9 +61,9 @@ position = Vector2(575, 312)
 scale = Vector2(1.0000001, 1)
 amount = 10
 texture = ExtResource("3_1del0")
-lifetime = 30.0
-preprocess = 30.0
-speed_scale = 0.5
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
 process_material = SubResource("ParticleProcessMaterial_qxvna")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="Background Stars" unique_id=552188072]
@@ -71,9 +71,9 @@ position = Vector2(575, 312)
 scale = Vector2(1.0000001, 1)
 amount = 10
 texture = ExtResource("4_hdx3k")
-lifetime = 30.0
-preprocess = 30.0
-speed_scale = 0.5
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
 process_material = SubResource("ParticleProcessMaterial_qxvna")
 
 [node name="GPUParticles2D3" type="GPUParticles2D" parent="Background Stars" unique_id=1460502181]
@@ -81,9 +81,9 @@ position = Vector2(575, 312)
 scale = Vector2(1.0000001, 1)
 amount = 10
 texture = ExtResource("5_e10ud")
-lifetime = 30.0
-preprocess = 30.0
-speed_scale = 0.5
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
 process_material = SubResource("ParticleProcessMaterial_qxvna")
 
 [node name="GPUParticles2D4" type="GPUParticles2D" parent="Background Stars" unique_id=61388869]
@@ -91,9 +91,9 @@ position = Vector2(575, 312)
 scale = Vector2(1.0000001, 1)
 amount = 10
 texture = ExtResource("6_ck0rw")
-lifetime = 30.0
-preprocess = 30.0
-speed_scale = 0.5
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
 process_material = SubResource("ParticleProcessMaterial_qxvna")
 
 [node name="GPUParticles2D5" type="GPUParticles2D" parent="Background Stars" unique_id=1704238490]
@@ -101,9 +101,9 @@ position = Vector2(575, 312)
 scale = Vector2(1.0000001, 1)
 amount = 10
 texture = ExtResource("7_ybm1f")
-lifetime = 30.0
-preprocess = 30.0
-speed_scale = 0.5
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
 process_material = SubResource("ParticleProcessMaterial_qxvna")
 
 [node name="GPUParticles2D6" type="GPUParticles2D" parent="Background Stars" unique_id=1769784291]
@@ -111,9 +111,9 @@ position = Vector2(575, 312)
 scale = Vector2(1.0000001, 1)
 amount = 10
 texture = ExtResource("8_owru2")
-lifetime = 30.0
-preprocess = 30.0
-speed_scale = 0.5
+lifetime = 60.0
+preprocess = 60.0
+speed_scale = 2.0
 process_material = SubResource("ParticleProcessMaterial_qxvna")
 
 [node name="DrawingTimer" type="Timer" parent="." unique_id=994213822]
@@ -146,14 +146,16 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Label" type="Label" parent="PromptVisuals" unique_id=156185935]
+[node name="Label" type="RichTextLabel" parent="PromptVisuals" unique_id=843390730]
 layout_mode = 0
 offset_left = 170.0
 offset_top = 145.0
 offset_right = 1022.0
 offset_bottom = 259.0
-text = "CHECK YOUR PHONE!"
-label_settings = SubResource("LabelSettings_gaohu")
+theme_override_fonts/normal_font = ExtResource("5_mt2fa")
+theme_override_font_sizes/normal_font_size = 70
+bbcode_enabled = true
+text = "[shake rate=3 level=10]CHECK YOUR PHONE![/shake]"
 horizontal_alignment = 1
 vertical_alignment = 1
 
