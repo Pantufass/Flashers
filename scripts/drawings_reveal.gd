@@ -25,6 +25,8 @@ const RESERVED_SIZE := Vector2(40.0, 290.0)
 @onready var final_title: Label = $Final/Title
 
 var slide_index := -1
+# The final screen's avatar for each player, so it can switch to its spotlight version.
+var final_avatars: Dictionary[Player, TextureRect] = {}
 var slide_timer := Timer.new()
 
 
@@ -90,7 +92,10 @@ func _show_all() -> void:
 	var everyone: Array = GameManager.game_players.values()
 	everyone.shuffle()
 	for player in everyone:
-		players_row.add_child(_make_artist(player, FINAL_AVATAR_SIZE))
+		var artist := _make_artist(player, FINAL_AVATAR_SIZE)
+		players_row.add_child(artist)
+		final_avatars[player] = artist.get_child(0)
+	GameManager.vote_cast.connect(_on_vote_cast)
 	GameManager.voting_ended.connect(_on_voting_ended)
 	GameManager.start_voting()
 
@@ -99,6 +104,27 @@ func _show_all() -> void:
 func _process(_delta: float) -> void:
 	if GameManager.voting:
 		final_title.text = "Who's the imposter?  %d" % ceili(GameManager.vote_time_left())
+
+
+# A player with SUSPECT_VOTES or more gets the spotlight version of their avatar
+# (c1 -> spotlight1, ...); it goes back to normal if they lose votes.
+func _on_vote_cast(_voter: Player, _target: Player) -> void:
+	for player in final_avatars:
+		var avatar := player.get_avatar()
+		if player.imposter_votes >= GameManager.SUSPECT_VOTES:
+			avatar = _spotlight_version(avatar)
+		final_avatars[player].texture = avatar
+
+
+# ".../player icons/c1.png" -> ".../player icons/spotlight1.png"; the same texture when there's none.
+func _spotlight_version(avatar: Texture2D) -> Texture2D:
+	if avatar == null:
+		return null
+	var file := avatar.resource_path.get_file()
+	if not file.begins_with("c"):
+		return avatar
+	var path := avatar.resource_path.get_base_dir().path_join("spotlight" + file.substr(1))
+	return load(path) if ResourceLoader.exists(path) else avatar
 
 
 func _on_voting_ended() -> void:
