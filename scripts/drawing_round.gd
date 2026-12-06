@@ -6,6 +6,10 @@ enum Stage {
 	FINISHED
 }
 
+@onready var countdown_audio: AudioStreamPlayer = $CountdownAudio
+
+var last_countdown_second: int = -1
+
 var current_stage: Stage = Stage.PROMPT
 var current_round: int = 1
 
@@ -25,11 +29,13 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	$TimerLabel.text = str(ceili($DrawingTimer.time_left))
+	update_countdown_audio($DrawingTimer.time_left)
 
 
 func start_prompt_stage() -> void:
 	current_stage = Stage.PROMPT
 
+	$PageSwitch.play()
 	$PromptVisuals.show()
 	$DrawingVisuals.hide()
 
@@ -46,6 +52,7 @@ func start_prompt_stage() -> void:
 func start_drawing_stage() -> void:
 	current_stage = Stage.DRAWING
 
+	$PageSwitch.play()
 	$PromptVisuals.hide()
 	$DrawingVisuals.show()
 
@@ -89,3 +96,15 @@ func finish_gameplay() -> void:
 	GameManager.all_drawing_rounds_finished.emit()
 
 	print("All drawing rounds finished!")
+
+func update_countdown_audio(time_left: float) -> void:
+	var seconds: int = ceili(time_left)
+
+	if seconds == last_countdown_second:
+		return
+
+	last_countdown_second = seconds
+
+	if seconds >= 1 and seconds <= 3:
+	
+		countdown_audio.play()
