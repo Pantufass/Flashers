@@ -9,6 +9,8 @@ enum ColorEnum {
 	PURPLE,
 	ORANGE,
 	PINK,
+	YELLOW,
+	CYAN,
 }
 
 enum ConnectionStatusEnum {

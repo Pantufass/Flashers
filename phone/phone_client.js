@@ -107,16 +107,31 @@ function backToLobby() {
   showWait("Waiting for the game to start…");
 }
 
-// Turns the whole screen white for `seconds` (Godot sends "duration" in seconds).
+// Covers the whole screen with the flash animation for `seconds` (Godot sends "duration"
+// in seconds), looping its frames at a slow pace.
 // A new flash while one is showing restarts the timer with the new duration.
+const FLASH_FRAME_MS = 300;
 let flashTimer = null;
+let flashFrameTimer = null;
 function flash(seconds) {
   const ms = Number(seconds) * 1000;
   if (!(ms > 0)) return;
   const overlay = $("#flash");
+  const frames = overlay.querySelectorAll("img");
+  let frame = 0;
+  const showFrame = () => frames.forEach((img, i) => img.classList.toggle("show", i === frame));
+  showFrame();
   overlay.classList.add("on");
+  clearInterval(flashFrameTimer);
+  flashFrameTimer = setInterval(() => {
+    frame = (frame + 1) % frames.length;
+    showFrame();
+  }, FLASH_FRAME_MS);
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => overlay.classList.remove("on"), ms);
+  flashTimer = setTimeout(() => {
+    overlay.classList.remove("on");
+    clearInterval(flashFrameTimer);
+  }, ms);
 }
 
 // Time's up: send whatever is on the canvas (even if empty) and go to the wait screen,
@@ -211,6 +226,8 @@ const PLAYER_COLORS = {
   purple: "#ab47bc",
   orange: "#fb8c00",
   pink: "#ec407a",
+  yellow: "#fdd835",
+  cyan: "#00bcd4",
 };
 // Brush thickness in logical units (the canvas is 1000 wide); picked with the size buttons.
 let width = 8;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Flashers</title>
-<link rel="stylesheet" href="phone_client.css?v=10">
+<link rel="stylesheet" href="phone_client.css?v=12">
 </head>
 <body>
 
@@ -45,9 +45,14 @@
   <button id="send-btn" class="big">Done</button>
 </section>
 
-<!-- FLASH: full-screen white, shown by flash() when the game sends "flash" -->
-<div id="flash"></div>
+<!-- FLASH: full-screen animated frames, shown by flash() when the game sends "flash".
+     All three load with the page so the animation never waits on the network. -->
+<div id="flash">
+  <img src="flash1.png?v=1" alt="">
+  <img src="flash2.png?v=1" alt="">
+  <img src="flash3.png?v=1" alt="">
+</div>
 
-<script src="phone_client.js?v=10"></script>
+<script src="phone_client.js?v=12"></script>
 </body>
 </html>

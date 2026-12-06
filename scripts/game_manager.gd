@@ -17,13 +17,11 @@ const DRAWING_ROUND_SCENE := "res://scenes/drawing_round.tscn"
 const SUBMIT_GRACE_SECONDS := 1.0
 const DRAWINGS_SCENE := "res://scenes/drawings_reveal.tscn"
 const LOBBY_SCENE := "res://scenes/main_menu.tscn"
-# How long an imposter's flash blinds every phone.
 const IMPOSTER_FLASH_SECONDS := 1.5
 
 var phase := Phase.LOBBY
 var grace_timer := Timer.new()
 
-# One drawing per player who started the game. Each is passed to a different player every
 # round, who draws on top of it: {"prompt": String, "strokes": Array, "artists": Array}.
 # Strokes are the phones' {c: colour, w: width, p: [x, y, ...]} in a 1000x750 space;
 # artists are the peer ids who drew on it, in round order.
@@ -45,9 +43,10 @@ var drawing_round_number := 0
 var flashes_used: Dictionary[int, bool] = {}
 
 # key: number of players, value: number of imposters for that player count.
-var imposter_count: Dictionary[int, int] = {3: 1, 4: 1, 5: 2, 6: 2}
+var imposter_count: Dictionary[int, int] = {3: 1, 4: 1, 5: 2, 6: 2, 7: 2, 8: 2}
 
-var MAX_PLAYERS: int = 6
+# Needs at least this many colours in `colors` (one each per round) and lobby slots.
+var MAX_PLAYERS: int = 8
 var players: Dictionary[int, Player] = {}
 var colors: Dictionary[Player.ColorEnum, bool] = {
 	Player.ColorEnum.RED: true,
@@ -56,6 +55,8 @@ var colors: Dictionary[Player.ColorEnum, bool] = {
 	Player.ColorEnum.PURPLE: true,
 	Player.ColorEnum.ORANGE: true,
 	Player.ColorEnum.PINK: true,
+	Player.ColorEnum.YELLOW: true,
+	Player.ColorEnum.CYAN: true,
 }
 
 func _ready() -> void:
@@ -111,7 +112,6 @@ func _on_message_received(id: int, data: Dictionary) -> void:
 
 
 func add_player(player_id: int, player_name: String) -> Player:
-	# Phones that connected but haven't joined don't take a seat, and neither does this one yet.
 	if get_joined_players().size() >= MAX_PLAYERS:
 		print("Cannot add player: Maximum number of players reached.")
 		return null
@@ -135,7 +135,6 @@ func remove_player(player: Player) -> void:
 		players_changed.emit(player)
 
 
-# Players who have sent their name, in join order.
 func get_joined_players() -> Array[Player]:
 	var joined: Array[Player] = []
 	for player in players.values():
@@ -172,7 +171,6 @@ func start_game() -> void:
 		game_players[id] = player
 	game_order.shuffle()
 
-	# Each player starts a drawing with its own prompt (prompts repeat only if there are too few).
 	var prompts := Prompt.prompt_list.duplicate()
 	prompts.shuffle()
 	drawings.clear()
@@ -189,8 +187,6 @@ func start_game() -> void:
 	get_tree().change_scene_to_file(DRAWING_ROUND_SCENE)
 
 
-# Prompt stage: gives everyone a new random colour, hands out the drawings for this round
-# and shows each player the prompt of the drawing they got (or that they're the imposter).
 func _on_prompt_stage_started(round_number: int) -> void:
 	phase = Phase.REVEAL
 	var assignment := _hand_out_drawings(round_number)
@@ -321,9 +317,6 @@ func flash_all(duration: float) -> void:
 	print("Flash sent for ", duration, "s.")
 
 
-# An imposter pressed Flash on their phone: every joined phone goes white for a moment,
-# the imposter's own included, so the flash doesn't give away who sent it.
-# Ignored outside the drawing stage, from non-imposters, and after their one flash this round.
 func imposter_flash(id: int) -> void:
 	var player: Player = players.get(id)
 	if phase != Phase.DRAWING or player == null or not player.is_imposter or flashes_used.has(id):
