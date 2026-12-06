@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dlur1mve6vq3k"]
 
-[ext_resource type="Script" uid="uid://bbl03omonhjgi" path="res://scenes/lobby.gd" id="1_bqqt6"]
+[ext_resource type="Script" uid="uid://bbl03omonhjgi" path="res://scripts/lobby.gd" id="1_bqqt6"]
 [ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://resources/Title_label_settings.tres" id="1_l6cm7"]
 [ext_resource type="Texture2D" uid="uid://dxo8kd8vcvvaa" path="res://Assets/bg/bg.laptop.png" id="1_tbmy8"]
 [ext_resource type="PackedScene" uid="uid://bw3gt8kmfhn00" path="res://scenes/player_slot.tscn" id="2_ekxnf"]
@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://bmjxr1hajnpmf" path="res://Assets/player icons/c4.png" id="5_1ajci"]
 [ext_resource type="Texture2D" uid="uid://bcn5h6y5awp6g" path="res://Assets/player icons/c2.png" id="5_8ln24"]
 [ext_resource type="Texture2D" uid="uid://bruo1xmrl8rc3" path="res://Assets/player icons/c5.png" id="6_7b55j"]
-[ext_resource type="Script" uid="uid://cm76j48a7dxrk" path="res://scenes/links.gd" id="6_oa1go"]
+[ext_resource type="Script" uid="uid://cm76j48a7dxrk" path="res://scripts/links.gd" id="6_oa1go"]
 [ext_resource type="LabelSettings" uid="uid://c8duxpk33bss" path="res://resources/Title.tres" id="7_flqon"]
 [ext_resource type="Texture2D" uid="uid://dm6wjx7eoacil" path="res://Assets/bg/star1.png" id="8_hstxw"]
 [ext_resource type="Texture2D" uid="uid://cy216tn2gtifn" path="res://Assets/bg/star2.png" id="9_8egab"]
