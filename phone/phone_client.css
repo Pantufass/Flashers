@@ -3,11 +3,14 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: #1b1530;
+  background: #13131f;
   color: #fff;
   font-family: system-ui, sans-serif;
   overflow: hidden;
 }
+
+/* Background art, scaled to cover the whole screen (cropped from Assets/bg/bg.phone.png). */
+body { background: #13131f url("bg.png?v=8") center / cover no-repeat; }
 
 button, input { font: inherit; }
 
