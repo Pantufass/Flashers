@@ -23,7 +23,7 @@ offset_top = 2.0
 offset_right = 1151.0
 offset_bottom = 644.0
 script = ExtResource("1_bqqt6")
-player_slots = [NodePath("../PlayerSlot1"), NodePath("../PlayerSlot2"), NodePath("../PlayerSlot3"), NodePath("../PlayerSlot4"), NodePath("../PlayerSlot5"), NodePath("../PlayerSlot6")]
+player_slots = [NodePath("../PlayerSlots/PlayerSlot1"), NodePath("../PlayerSlots/PlayerSlot2"), NodePath("../PlayerSlots/PlayerSlot3"), NodePath("../PlayerSlots/PlayerSlot4"), NodePath("../PlayerSlots/PlayerSlot5"), NodePath("../PlayerSlots/PlayerSlot6")]
 player_avatars = Dictionary[Texture2D, bool]({
 ExtResource("2_flqon"): true,
 ExtResource("5_8ln24"): true,
@@ -62,42 +62,35 @@ texture_normal = ExtResource("4_start")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="PlayerSlot1" parent="." unique_id=1066542544 instance=ExtResource("2_ekxnf")]
+[node name="PlayerSlots" type="GridContainer" parent="." unique_id=1427369085]
+layout_mode = 3
+anchors_preset = 0
 offset_left = 21.0
 offset_top = 20.0
-offset_right = 21.0
-offset_bottom = 20.0
+offset_right = 555.0
+offset_bottom = 456.0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 16
+columns = 3
 
-[node name="PlayerSlot2" parent="." unique_id=1360704745 instance=ExtResource("2_ekxnf")]
-offset_left = 208.0
-offset_top = 26.0
-offset_right = 208.0
-offset_bottom = 26.0
+[node name="PlayerSlot1" parent="PlayerSlots" unique_id=1066542544 instance=ExtResource("2_ekxnf")]
+layout_mode = 2
+
+[node name="PlayerSlot2" parent="PlayerSlots" unique_id=1360704745 instance=ExtResource("2_ekxnf")]
+layout_mode = 2
 avatar_texture = ExtResource("5_8ln24")
 
-[node name="PlayerSlot3" parent="." unique_id=1764900036 instance=ExtResource("2_ekxnf")]
-offset_left = 388.0
-offset_top = 28.0
-offset_right = 388.0
-offset_bottom = 28.0
+[node name="PlayerSlot3" parent="PlayerSlots" unique_id=1764900036 instance=ExtResource("2_ekxnf")]
+layout_mode = 2
 
-[node name="PlayerSlot4" parent="." unique_id=39557862 instance=ExtResource("2_ekxnf")]
-offset_left = 30.0
-offset_top = 233.0
-offset_right = 30.0
-offset_bottom = 233.0
+[node name="PlayerSlot4" parent="PlayerSlots" unique_id=39557862 instance=ExtResource("2_ekxnf")]
+layout_mode = 2
 
-[node name="PlayerSlot5" parent="." unique_id=1651443516 instance=ExtResource("2_ekxnf")]
-offset_left = 210.0
-offset_top = 229.0
-offset_right = 210.0
-offset_bottom = 229.0
+[node name="PlayerSlot5" parent="PlayerSlots" unique_id=1651443516 instance=ExtResource("2_ekxnf")]
+layout_mode = 2
 
-[node name="PlayerSlot6" parent="." unique_id=2106745249 instance=ExtResource("2_ekxnf")]
-offset_left = 388.0
-offset_top = 229.0
-offset_right = 388.0
-offset_bottom = 229.0
+[node name="PlayerSlot6" parent="PlayerSlots" unique_id=2106745249 instance=ExtResource("2_ekxnf")]
+layout_mode = 2
 
 [node name="Links" type="Control" parent="." unique_id=840555734]
 layout_mode = 3
