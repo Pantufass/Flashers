@@ -1,9 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://crqoe5igto63i"]
 
-[ext_resource type="Script" path="res://scripts/drawings_reveal.gd" id="1_reveal"]
-[ext_resource type="Script" path="res://scripts/drawing_view.gd" id="2_view"]
+[ext_resource type="Script" uid="uid://dx7tn6mwb87co" path="res://scripts/drawings_reveal.gd" id="1_reveal"]
+[ext_resource type="Script" uid="uid://bi4g2pc7jv0v4" path="res://scripts/drawing_view.gd" id="2_view"]
+[ext_resource type="AudioStream" uid="uid://bivobxywj56js" path="res://Assets/Sound/RoundOver.mp3" id="3_h0o8m"]
 
-[node name="DrawingsReveal" type="Control"]
+[node name="DrawingsReveal" type="Control" unique_id=774483939]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reveal")
 
-[node name="Slideshow" type="VBoxContainer" parent="."]
+[node name="Slideshow" type="VBoxContainer" parent="." unique_id=44125442]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,23 +26,23 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 10
 
-[node name="Counter" type="Label" parent="Slideshow"]
+[node name="Counter" type="Label" parent="Slideshow" unique_id=1193009433]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "1 / 1"
 horizontal_alignment = 1
 
-[node name="View" type="Control" parent="Slideshow"]
+[node name="View" type="Control" parent="Slideshow" unique_id=1325685573]
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_view")
 
-[node name="Artists" type="HBoxContainer" parent="Slideshow"]
+[node name="Artists" type="HBoxContainer" parent="Slideshow" unique_id=1425025517]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 40
+alignment = 1
 
-[node name="Final" type="VBoxContainer" parent="."]
+[node name="Final" type="VBoxContainer" parent="." unique_id=1451864150]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -55,13 +56,13 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Final"]
+[node name="Title" type="Label" parent="Final" unique_id=659465667]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Drawings"
 horizontal_alignment = 1
 
-[node name="Grid" type="GridContainer" parent="Final"]
+[node name="Grid" type="GridContainer" parent="Final" unique_id=228073235]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
@@ -69,14 +70,18 @@ theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 16
 columns = 3
 
-[node name="Players" type="HBoxContainer" parent="Final"]
+[node name="Players" type="HBoxContainer" parent="Final" unique_id=1604339393]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 32
+alignment = 1
 
-[node name="BackButton" type="Button" parent="Final"]
+[node name="BackButton" type="Button" parent="Final" unique_id=1539440217]
 custom_minimum_size = Vector2(260, 50)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
 text = "Back to lobby"
+
+[node name="SceneFinished" type="AudioStreamPlayer" parent="." unique_id=1573534312]
+stream = ExtResource("3_h0o8m")
+autoplay = true
