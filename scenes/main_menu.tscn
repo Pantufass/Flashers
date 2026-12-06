@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://bmo7el52qpr3l" path="res://Assets/bg/star5.png" id="12_1dfpl"]
 [ext_resource type="Texture2D" uid="uid://cc4nclidaft6r" path="res://Assets/bg/star11.png" id="13_qywvv"]
 [ext_resource type="FontFile" uid="uid://btdwlqmpleqhy" path="res://Assets/Fonts/DynaPuff-Bold.ttf" id="20_8egab"]
+[ext_resource type="Texture2D" uid="uid://c8koe8s5rdo5k" path="res://Assets/bg/qr.code.frame.png" id="20_qywvv"]
 [ext_resource type="Texture2D" uid="uid://ckw1ghjvgxekd" path="res://Assets/bg/logo.nice.png" id="22_svtp6"]
 [ext_resource type="AudioStream" uid="uid://yq0vaihq2gvx" path="res://Assets/Sound/MainMenu_Music.mp3" id="23_1dfpl"]
 
@@ -204,6 +205,11 @@ offset_right = 700.00037
 offset_bottom = 619.99994
 theme_override_constants/separation = 6
 script = ExtResource("6_oa1go")
+
+[node name="Qr_code_frame" type="Sprite2D" parent="Links" unique_id=93391555]
+position = Vector2(190.99997, 124)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("20_qywvv")
 
 [node name="QRCodeRect" type="TextureRect" parent="Links" unique_id=1583924596]
 custom_minimum_size = Vector2(204, 204)
