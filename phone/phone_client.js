@@ -57,6 +57,8 @@ function startGiveUpTimer() {
 }
 
 function disconnect(message) {
+  clearInterval(voteTimer);
+  setSuspect(false);
   inRound = false;
   drawing = false;
   clearTimeout(retryTimer);
@@ -97,11 +99,66 @@ function handle(m) {
   if (m.type === "draw_start" && inRound) startDrawing(m);
   if (m.type === "draw_end") endDrawing();
   if (m.type === "flash") flash(m.duration);
+  if (m.type === "suspect") setSuspect(!!m.on);
   if (m.type === "lobby") backToLobby();
+  if (m.type === "vote_start") startVote(m);
+  if (m.type === "vote_end") endVote();
+}
+
+// Voting: one button per other player (the game leaves this phone's own player out).
+// The picked one is highlighted; tapping another changes the vote until time runs out.
+let voteTimer = null;
+
+// While this player has 2+ votes the game keeps their screen white; the vote buttons stay
+// visible and usable on top of it.
+function setSuspect(on) {
+  document.body.classList.toggle("suspect", on);
+}
+
+function startVote(m) {
+  setSuspect(false);
+  const candidates = Array.isArray(m.players) ? m.players : [];
+  if (!candidates.length) return showWait("Voting…");
+  const list = $("#vote-list");
+  list.replaceChildren();
+  candidates.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.className = "vote-btn";
+    btn.textContent = p.name;
+    btn.onclick = () => {
+      if (!send({ type: "vote", target: p.id })) return;
+      list.querySelectorAll(".vote-btn").forEach((b) => b.classList.toggle("sel", b === btn));
+    };
+    list.appendChild(btn);
+  });
+  startVoteCountdown(Number(m.seconds) || 0);
+  show("vote");
+}
+
+// Counts down on the vote screen; the game sends "vote_end" when the time is really up.
+function startVoteCountdown(seconds) {
+  clearInterval(voteTimer);
+  const label = $("#vote-time");
+  if (!(seconds > 0)) return (label.textContent = "");
+  const endsAt = Date.now() + seconds * 1000;
+  const tick = () => {
+    label.textContent = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) + "s";
+  };
+  tick();
+  voteTimer = setInterval(tick, 250);
+}
+
+function endVote() {
+  clearInterval(voteTimer);
+  setSuspect(false);
+  const picked = $("#vote-list .vote-btn.sel");
+  showWait(picked ? `Voting over! You voted for ${picked.textContent}.` : "Voting over!");
 }
 
 // The game went back to its lobby: wait there for the next game to start.
 function backToLobby() {
+  clearInterval(voteTimer);
+  setSuspect(false);
   inRound = false;
   drawing = false;
   showWait("Waiting for the game to start…");
@@ -110,6 +167,7 @@ function backToLobby() {
 // Covers the whole screen with the flash animation for `seconds` (Godot sends "duration"
 // in seconds), looping its frames at a slow pace.
 // A new flash while one is showing restarts the timer with the new duration.
+// Touches go through the overlay, so drawing still works underneath.
 const FLASH_FRAME_MS = 300;
 let flashTimer = null;
 let flashFrameTimer = null;

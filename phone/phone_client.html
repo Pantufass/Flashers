@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Flashers</title>
-<link rel="stylesheet" href="phone_client.css?v=12">
+<link rel="stylesheet" href="phone_client.css?v=16">
 </head>
 <body>
 
@@ -45,6 +45,13 @@
   <button id="send-btn" class="big">Done</button>
 </section>
 
+<!-- VOTE: one button per other player, filled in by phone_client.js on "vote_start" -->
+<section id="s-vote" class="screen">
+  <h1>Who's the imposter?</h1>
+  <div id="vote-time" class="vote-time"></div>
+  <div id="vote-list" class="vote-list"></div>
+</section>
+
 <!-- FLASH: full-screen animated frames, shown by flash() when the game sends "flash".
      All three load with the page so the animation never waits on the network. -->
 <div id="flash">
@@ -53,6 +60,6 @@
   <img src="flash3.png?v=1" alt="">
 </div>
 
-<script src="phone_client.js?v=12"></script>
+<script src="phone_client.js?v=16"></script>
 </body>
 </html>

@@ -8,6 +8,8 @@ signal drawing_time_up
 signal prompt_stage_started(round_number: int)
 signal drawing_stage_started(round_number: int)
 signal all_drawing_rounds_finished
+signal vote_cast(voter: Player, target: Player)
+signal voting_ended
 
 var current_round: int = 1
 
@@ -18,9 +20,17 @@ const SUBMIT_GRACE_SECONDS := 1.0
 const DRAWINGS_SCENE := "res://scenes/drawings_reveal.tscn"
 const LOBBY_SCENE := "res://scenes/main_menu.tscn"
 const IMPOSTER_FLASH_SECONDS := 1.5
+# Pause between the last drawing coming in and the reveal scene opening.
+const REVEAL_DELAY_SECONDS := 3.0
+# How long players have to vote (and change their vote) once the final screen is up.
+const VOTE_SECONDS := 30.0
+# While a player has at least this many votes their phone's vote screen stays white.
+const SUSPECT_VOTES := 2
 
 var phase := Phase.LOBBY
 var grace_timer := Timer.new()
+var reveal_timer := Timer.new()
+var vote_timer := Timer.new()
 
 # round, who draws on top of it: {"prompt": String, "strokes": Array, "artists": Array}.
 # Strokes are the phones' {c: colour, w: width, p: [x, y, ...]} in a 1000x750 space;
@@ -41,6 +51,8 @@ var submitted: Array[Dictionary] = []
 var drawing_round_number := 0
 # Imposters (by peer id) who already used their flash this drawing stage: one flash each per round.
 var flashes_used: Dictionary[int, bool] = {}
+# True from start_voting() until the game goes back to the lobby or a new game starts.
+var voting := false
 
 # key: number of players, value: number of imposters for that player count.
 var imposter_count: Dictionary[int, int] = {3: 1, 4: 1, 5: 2, 6: 2, 7: 2, 8: 2}
@@ -66,6 +78,12 @@ func _ready() -> void:
 	grace_timer.one_shot = true
 	grace_timer.timeout.connect(show_drawings)
 	add_child(grace_timer)
+	reveal_timer.one_shot = true
+	reveal_timer.timeout.connect(_open_reveal)
+	add_child(reveal_timer)
+	vote_timer.one_shot = true
+	vote_timer.timeout.connect(end_voting)
+	add_child(vote_timer)
 	prompt_stage_started.connect(_on_prompt_stage_started)
 	drawing_stage_started.connect(_on_drawing_stage_started)
 	drawing_time_up.connect(_on_drawing_time_up)
@@ -107,6 +125,8 @@ func _on_message_received(id: int, data: Dictionary) -> void:
 			})
 		"flash":
 			imposter_flash(id)
+		"vote":
+			record_vote(id, int(str(data.get("target", "0"))))
 		_:
 			print("Message received from peer ", id, ": ", data)
 
@@ -288,10 +308,19 @@ func all_drawings_in() -> bool:
 	return true
 
 
+# Drawing is over: wait REVEAL_DELAY_SECONDS, then open the reveal. A drawing that arrives
+# during the wait still makes it in.
 func show_drawings() -> void:
-	if phase != Phase.DRAWING_DONE:
+	if phase != Phase.DRAWING_DONE or not reveal_timer.is_stopped():
 		return
 	grace_timer.stop()
+	reveal_timer.start(REVEAL_DELAY_SECONDS)
+	print("Revealing drawings in ", REVEAL_DELAY_SECONDS, "s.")
+
+
+func _open_reveal() -> void:
+	if phase != Phase.DRAWING_DONE:
+		return
 	phase = Phase.SHOWING
 	get_tree().change_scene_to_file(DRAWINGS_SCENE)
 	print("Showing ", drawings.size(), " drawings.")
@@ -302,9 +331,75 @@ func return_to_lobby() -> void:
 	if phase != Phase.SHOWING:
 		return
 	phase = Phase.LOBBY
+	voting = false
+	vote_timer.stop()
 	send_to_joined({"type": "lobby"})
 	get_tree().change_scene_to_file(LOBBY_SCENE)
 	print("Back to the lobby.")
+
+
+# Opens voting for VOTE_SECONDS: every phone gets a button for each other player still in
+# the game, and can change its vote until the time runs out.
+func start_voting() -> void:
+	if phase != Phase.SHOWING:
+		return
+	voting = true
+	vote_timer.start(VOTE_SECONDS)
+	for id in game_players:
+		game_players[id].believed_imposter_id = ""
+		game_players[id].imposter_votes = 0
+	for id in game_players:
+		if not players.has(id):
+			continue
+		var candidates: Array = []
+		for other_id in game_players:
+			if other_id != id and players.has(other_id):
+				candidates.append({"id": str(other_id), "name": game_players[other_id].player_name})
+		Net.ws.send_to(id, {"type": "vote_start", "players": candidates, "seconds": VOTE_SECONDS})
+	print("Voting started.")
+
+
+# One vote per player, for someone else in this game. Voting again moves the vote.
+func record_vote(voter_id: int, target_id: int) -> void:
+	var voter: Player = game_players.get(voter_id)
+	var target: Player = game_players.get(target_id)
+	if not voting or voter == null or target == null or voter_id == target_id:
+		return
+	if voter.believed_imposter_id == target.connection_id:
+		return
+	var previous: Player = game_players.get(int(voter.believed_imposter_id)) \
+			if voter.believed_imposter_id != "" else null
+	if previous != null:
+		previous.lose_vote()
+		_send_suspect(previous)
+	voter.vote_for(target.connection_id)
+	target.be_voted()
+	_send_suspect(target)
+	print(voter.player_name, " voted for ", target.player_name)
+	vote_cast.emit(voter, target)
+
+
+# Tells a player's phone whether they have enough votes for the white vote screen.
+# The phone turns it off by itself when voting ends.
+func _send_suspect(player: Player) -> void:
+	Net.ws.send_to(int(player.connection_id),
+			{"type": "suspect", "on": player.imposter_votes >= SUSPECT_VOTES})
+
+
+# Time's up: votes are final and the phones leave the vote screen.
+func end_voting() -> void:
+	if not voting:
+		return
+	voting = false
+	vote_timer.stop()
+	send_to_joined({"type": "vote_end"})
+	voting_ended.emit()
+	print("Voting over.")
+
+
+# Seconds left to vote, or 0 when voting isn't open.
+func vote_time_left() -> float:
+	return vote_timer.time_left if voting else 0.0
 
 
 func send_to_joined(data: Dictionary) -> void:
@@ -365,9 +460,14 @@ func set_imposter() -> void:
 	print("Imposters: ", ", ".join(names))
 
 func clear() -> void:
+	voting = false
+	vote_timer.stop()
+	reveal_timer.stop()
 	for player in players.values():
 		player.is_imposter = false
 		player.color = Player.ColorEnum.NONE
+		player.believed_imposter_id = ""
+		player.imposter_votes = 0
 	for color in colors:
 		colors[color] = true
 	print("New game. Player data reset.")

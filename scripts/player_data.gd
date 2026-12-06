@@ -24,7 +24,6 @@ var player_name: String = ""
 var is_imposter: bool = false
 var connection_id: String = ""
 var color: ColorEnum = ColorEnum.NONE
-# Lobby avatar, picked the first time the player shows up there and kept from then on.
 var player_icon : Texture2D = null
 var believed_imposter_id : String = ""
 var imposter_votes: int = 0
@@ -58,3 +57,6 @@ func vote_for(voted_player_id: String) -> void:
 
 func be_voted() -> void:
 	imposter_votes += 1
+
+func lose_vote() -> void:
+	imposter_votes = maxi(imposter_votes - 1, 0)

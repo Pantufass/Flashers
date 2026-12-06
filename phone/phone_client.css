@@ -23,7 +23,7 @@ button, input { font: inherit; }
   padding: 16px;
 }
 .screen.active { display: flex; }
-#s-join, #s-wait, #s-reveal { justify-content: center; text-align: center; }
+#s-join, #s-wait, #s-reveal, #s-vote { justify-content: center; text-align: center; }
 
 .reveal-prompt { font-size: 2.6rem; font-weight: bold; color: #ffcc33; }
 .countdown-label { margin-top: 24px; opacity: .7; }
@@ -107,6 +107,31 @@ canvas { background: #0a0711; border-radius: 8px; touch-action: none; }
 .tool[hidden] { display: none; }
 .flash-tool { background: #ffcc33; color: #1b1530; }
 .flash-tool:disabled { opacity: .35; }
+
+.vote-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  overflow-y: auto;
+}
+.vote-btn {
+  padding: 14px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: #2a2148;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+.vote-btn.sel { border-color: #ffcc33; background: #ffcc33; color: #1b1530; }
+.vote-time { font-size: 1.4rem; font-weight: bold; opacity: .8; }
+
+/* Player with 2+ votes: plain white screen, dark text, buttons unchanged so they stand out. */
+body.suspect { background: #fff; }
+body.suspect #s-vote, body.suspect #s-vote h1 { color: #1b1530; }
+body.suspect .vote-btn.sel { border-color: #1b1530; }
 
 /* Covers everything while a flash is on; touches still reach the canvas underneath. */
 #flash {

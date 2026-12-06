@@ -22,6 +22,7 @@ const RESERVED_SIZE := Vector2(40.0, 290.0)
 @onready var final: VBoxContainer = $Final
 @onready var grid: GridContainer = $Final/Grid
 @onready var players_row: HBoxContainer = $Final/Players
+@onready var final_title: Label = $Final/Title
 
 var slide_index := -1
 var slide_timer := Timer.new()
@@ -90,6 +91,18 @@ func _show_all() -> void:
 	everyone.shuffle()
 	for player in everyone:
 		players_row.add_child(_make_artist(player, FINAL_AVATAR_SIZE))
+	GameManager.voting_ended.connect(_on_voting_ended)
+	GameManager.start_voting()
+
+
+# The title counts down the voting time on the TV.
+func _process(_delta: float) -> void:
+	if GameManager.voting:
+		final_title.text = "Who's the imposter?  %d" % ceili(GameManager.vote_time_left())
+
+
+func _on_voting_ended() -> void:
+	final_title.text = "Voting over!"
 
 
 # Largest 4:3 drawing size that fits the grid on screen.
