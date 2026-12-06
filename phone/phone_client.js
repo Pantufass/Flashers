@@ -68,6 +68,7 @@ function disconnect(message) {
     ws = null;
   }
   // Drop any unsent drawing so the next join starts with a blank canvas.
+  base = [];
   strokes = [];
   current = null;
   redraw();
@@ -93,7 +94,7 @@ function handle(m) {
     send({ type: "join", playerId: myId, name: myName });
   }
   if (m.type === "round_start") startReveal(m);
-  if (m.type === "draw_start" && inRound) startDrawing();
+  if (m.type === "draw_start" && inRound) startDrawing(m);
   if (m.type === "draw_end") endDrawing();
   if (m.type === "flash") flash(m.duration);
 }
@@ -155,8 +156,10 @@ function showWait(text) {
   show("wait");
 }
 
-// Drawing phase: blank canvas, role and prompt were filled in by startReveal.
-function startDrawing() {
+// Drawing phase: the canvas starts with what other players already drew on the drawing this
+// phone got (empty in round 1); role and prompt were filled in by startReveal.
+function startDrawing(m) {
+  base = Array.isArray(m.base) ? m.base : [];
   strokes = [];
   current = null;
   drawing = true;
@@ -184,7 +187,10 @@ $("#join-btn").onclick = () => {
 const LW = 1000, LH = 750;
 const canvas = $("#canvas");
 const ctx = canvas.getContext("2d");
+// This player's own strokes this round: the only ones undo/clear touch and the only ones sent.
 let strokes = [];
+// Strokes earlier players drew on this drawing, shown underneath and never sent back.
+let base = [];
 let current = null;
 // Brush colour; set to the player's colour when a round starts.
 let color = "#ffffff";
@@ -230,6 +236,7 @@ function redraw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.lineCap = ctx.lineJoin = "round";
+  base.forEach(drawStroke);
   strokes.forEach(drawStroke);
 }
 
@@ -325,6 +332,7 @@ function submitDrawing(waitText) {
   if (!drawing) return;
   drawing = false;
   send({ t: "submit", kind: "drawing", strokes });
+  base = [];
   strokes = [];
   current = null;
   redraw();
