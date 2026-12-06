@@ -38,7 +38,7 @@ func _respond(c: StreamPeerTCP, req: String) -> void:
 		return
 	var body := FileAccess.get_file_as_bytes(file)
 	var mime: String = MIME.get(file.get_extension(), "application/octet-stream")
-	var head := "HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % [mime, body.size()]
+	var head := "HTTP/1.1 200 OK\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n" % [mime, body.size()]
 	c.put_data(head.to_utf8_buffer())
 	c.put_data(body)
 

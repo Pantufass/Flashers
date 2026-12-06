@@ -17,16 +17,63 @@ if (!myId) { myId = makeId(); localStorage.setItem("playerId", myId); }
 
 let ws = null;
 let myName = "";
+let gameClosed = false;
+let sessionId = null; // the game run we joined; set by the first "hello"
+const CLOSE_CODE_GAME_CLOSED = 4000;
+const RECONNECT_DELAY_MS = 1000;
+const GIVE_UP_AFTER_MS = 10000;
+let retryTimer = null;
+let giveUpTimer = null;
 
 function connect() {
+  gameClosed = false;
+  startGiveUpTimer();
   ws = new WebSocket(WS_URL);
-  ws.onopen = () => send({ type: "join", playerId: myId, name: myName });
+  ws.onopen = () => {
+    clearTimeout(giveUpTimer);
+    giveUpTimer = null;
+    // "join" is sent once the server's "hello" confirms it is the same game.
+  };
   ws.onmessage = (ev) => {
     let m;
     try { m = JSON.parse(ev.data); } catch { return; }
     handle(m);
   };
-  ws.onclose = () => setTimeout(connect, 1000);
+  ws.onclose = (ev) => {
+    // The host closed the game on purpose: stop reconnecting and go back to the join screen.
+    if (gameClosed || ev.code === CLOSE_CODE_GAME_CLOSED) {
+      disconnect("The game has ended.");
+      return;
+    }
+    startGiveUpTimer();
+    retryTimer = setTimeout(connect, RECONNECT_DELAY_MS);
+  };
+}
+
+// Starts the 10s countdown on the first failure; later retries don't restart it.
+function startGiveUpTimer() {
+  if (giveUpTimer) return;
+  giveUpTimer = setTimeout(() => disconnect("Could not connect to the game."), GIVE_UP_AFTER_MS);
+}
+
+function disconnect(message) {
+  inRound = false;
+  drawing = false;
+  clearTimeout(retryTimer);
+  clearTimeout(giveUpTimer);
+  retryTimer = giveUpTimer = null;
+  if (ws) {
+    ws.onclose = null;
+    ws.close();
+    ws = null;
+  }
+  // Drop any unsent drawing so the next join starts with a blank canvas.
+  base = [];
+  strokes = [];
+  current = null;
+  redraw();
+  show("join");
+  $("#join-error").textContent = message;
 }
 
 function send(msg) {
@@ -39,6 +86,84 @@ function send(msg) {
 
 function handle(m) {
   if (m.type === "error") $("#join-error").textContent = m.msg || "Something went wrong";
+  if (m.type === "game_closed") gameClosed = true;
+  if (m.type === "hello") {
+    // Reconnected to a different run of the game: the old one is over.
+    if (sessionId && m.session !== sessionId) return disconnect("The game has ended.");
+    sessionId = m.session;
+    send({ type: "join", playerId: myId, name: myName });
+  }
+  if (m.type === "round_start") startReveal(m);
+  if (m.type === "draw_start" && inRound) startDrawing(m);
+  if (m.type === "draw_end") endDrawing();
+  if (m.type === "flash") flash(m.duration);
+}
+
+// Turns the whole screen white for `seconds` (Godot sends "duration" in seconds).
+// A new flash while one is showing restarts the timer with the new duration.
+let flashTimer = null;
+function flash(seconds) {
+  const ms = Number(seconds) * 1000;
+  if (!(ms > 0)) return;
+  const overlay = $("#flash");
+  overlay.classList.add("on");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => overlay.classList.remove("on"), ms);
+}
+
+// Time's up: send whatever is on the canvas (even if empty) and go to the wait screen,
+// the same as pressing Done. A phone that already sent its drawing just updates the text.
+function endDrawing() {
+  inRound = false;
+  if (drawing) return submitDrawing("Time's up! Drawing sent.");
+  showWait("Time's up! Waiting for the others…");
+}
+
+// True once this phone has had a round_start, so a "draw_start" without one is ignored.
+let inRound = false;
+// True while the canvas is open and this round's drawing hasn't been sent yet.
+let drawing = false;
+
+// Shows the prompt (or that this player is the imposter) until the game says to draw.
+function startReveal(m) {
+  color = PLAYER_COLORS[m.color] || "#ffffff";
+  const imposter = !!m.is_imposter;
+
+  // Everyone sees the same layout; the imposter just gets this text in place of the prompt.
+  const roleText = "You are " + (m.color || "a player");
+  const promptText = imposter ? "You are the imposter!" : m.prompt || "";
+
+  const revealRole = $("#reveal-role");
+  revealRole.style.color = color;
+  revealRole.textContent = roleText;
+  $("#reveal-prompt").textContent = promptText;
+
+  // Same info, smaller, stays visible above the canvas while drawing.
+  const role = $("#role");
+  role.style.borderColor = color;
+  role.textContent = roleText;
+  $("#prompt").textContent = imposter ? promptText : promptText ? "Draw: " + promptText : "";
+
+  // The game shows the countdown on the main screen and sends "draw_start" when it ends.
+  inRound = true;
+  drawing = false;
+  show("reveal");
+}
+
+function showWait(text) {
+  $("#wait-name").textContent = myName;
+  $("#wait-text").textContent = text;
+  show("wait");
+}
+
+// Drawing phase: the canvas starts with what other players already drew on the drawing this
+// phone got (empty in round 1); role and prompt were filled in by startReveal.
+function startDrawing(m) {
+  base = Array.isArray(m.base) ? m.base : [];
+  strokes = [];
+  current = null;
+  drawing = true;
+  show("draw");
 }
 
 function show(name) {
@@ -52,8 +177,9 @@ $("#join-btn").onclick = () => {
   if (!name) return ($("#join-error").textContent = "Pick a name");
   $("#join-error").textContent = "";
   myName = name;
+  sessionId = null;
   connect();
-  show("draw");
+  showWait("Waiting for the game to start…");
 };
 
 // ---------- drawing ----------
@@ -61,10 +187,24 @@ $("#join-btn").onclick = () => {
 const LW = 1000, LH = 750;
 const canvas = $("#canvas");
 const ctx = canvas.getContext("2d");
+// This player's own strokes this round: the only ones undo/clear touch and the only ones sent.
 let strokes = [];
+// Strokes earlier players drew on this drawing, shown underneath and never sent back.
+let base = [];
 let current = null;
-let color = "#000000";
-const WIDTH = 10;
+// Brush colour; set to the player's colour when a round starts.
+let color = "#ffffff";
+// Player colour names from Godot -> bright shades that stand out on the dark canvas.
+const PLAYER_COLORS = {
+  red: "#e53935",
+  green: "#43a047",
+  blue: "#1e88e5",
+  purple: "#ab47bc",
+  orange: "#fb8c00",
+  pink: "#ec407a",
+};
+// Brush thickness in logical units (the canvas is 1000 wide); picked with the size buttons.
+let width = 8;
 
 function fit() {
   const r = canvas.parentElement.getBoundingClientRect();
@@ -92,10 +232,11 @@ function drawStroke(s) {
 function redraw() {
   const scale = canvas.width / LW;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Clear to transparent so the canvas background from the CSS shows through.
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.lineCap = ctx.lineJoin = "round";
+  base.forEach(drawStroke);
   strokes.forEach(drawStroke);
 }
 
@@ -107,31 +248,93 @@ function toLogical(e) {
   ];
 }
 
+// Only drawing inside the canvas counts: when the finger leaves it the stroke ends at the
+// edge, and a new stroke starts where the finger comes back in.
+const inside = ([x, y]) => x >= 0 && x <= LW && y >= 0 && y <= LH;
+
+// Where the line from `a` (inside the canvas) to `b` (outside it) crosses the canvas edge.
+function edgePoint(a, b) {
+  let t = 1;
+  [LW, LH].forEach((max, i) => {
+    if (b[i] < 0) t = Math.min(t, -a[i] / (b[i] - a[i]));
+    if (b[i] > max) t = Math.min(t, (max - a[i]) / (b[i] - a[i]));
+  });
+  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t)];
+}
+
+// Last finger position while it's down (null when it isn't), in canvas units.
+let last = null;
+
+function startStroke(p) {
+  current = { c: color, w: width, p: [...p] };
+  strokes.push(current);
+}
+
 canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
-  current = { c: color, w: WIDTH, p: toLogical(e) };
-  strokes.push(current);
+  last = toLogical(e);
+  if (inside(last)) startStroke(last);
   redraw();
 });
 
 canvas.addEventListener("pointermove", (e) => {
-  if (!current) return;
-  current.p.push(...toLogical(e));
+  if (!last) return;
+  const p = toLogical(e);
+  if (inside(p)) {
+    // Coming back in: the new stroke starts on the edge it crossed.
+    if (!current) startStroke(inside(last) ? last : edgePoint(p, last));
+    current.p.push(...p);
+  } else if (current) {
+    // Leaving: finish the stroke on the edge.
+    current.p.push(...edgePoint(last, p));
+    current = null;
+  }
+  last = p;
   redraw();
 });
 
-canvas.addEventListener("pointerup", () => (current = null));
-canvas.addEventListener("pointercancel", () => (current = null));
+function endPointer() {
+  current = null;
+  last = null;
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
 
 // ---------- tools ----------
-const COLORS = ["#000000", "#ffffff", "#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa"];
+const SIZES = [4, 8, 16];
+
+// One button per thickness, showing a dot of that size; the selected one is outlined.
+const palette = $("#palette");
+SIZES.forEach((size) => {
+  const btn = document.createElement("button");
+  btn.className = "swatch" + (size === width ? " sel" : "");
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.width = dot.style.height = size * 1.5 + "px";
+  btn.appendChild(dot);
+  btn.onclick = () => {
+    width = size;
+    palette.querySelectorAll(".swatch").forEach((b) => b.classList.toggle("sel", b === btn));
+  };
+  palette.appendChild(btn);
+});
 
 $("#undo-btn").onclick = () => { strokes.pop(); redraw(); };
 $("#clear-btn").onclick = () => { strokes = []; redraw(); };
 
 $("#send-btn").onclick = () => {
   if (!strokes.length) return;
-  send({ t: "submit", kind: "drawing", strokes });
-  strokes = [];
-  redraw();
+  submitDrawing("Drawing sent! Waiting for the others…");
 };
+
+// Sends the drawing once per round, either from Done or when the game says time is up.
+function submitDrawing(waitText) {
+  if (!drawing) return;
+  drawing = false;
+  send({ t: "submit", kind: "drawing", strokes });
+  base = [];
+  strokes = [];
+  current = null;
+  redraw();
+  showWait(waitText);
+}

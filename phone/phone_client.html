@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Flashers</title>
-<link rel="stylesheet" href="phone_client.css">
+<link rel="stylesheet" href="phone_client.css?v=6">
 </head>
 <body>
 
@@ -16,9 +16,28 @@
   <button id="join-btn" class="big">Join</button>
 </section>
 
+<!-- WAIT -->
+<section id="s-wait" class="screen">
+  <h1>Flashers</h1>
+  <div id="wait-name" class="wait-name"></div>
+  <div class="spinner"></div>
+  <p id="wait-text">Waiting for the game to start…</p>
+</section>
+
+<!-- REVEAL: prompt or imposter, until the game sends draw_start -->
+<section id="s-reveal" class="screen">
+  <div id="reveal-role" class="reveal-role"></div>
+  <div id="reveal-prompt" class="reveal-prompt"></div>
+  <div class="countdown-label">Get ready to draw…</div>
+</section>
+
 <!-- DRAW -->
 <section id="s-draw" class="screen">
+  <div id="role" class="role"></div>
+  <div id="prompt" class="prompt"></div>
   <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+  <!-- Brush thickness buttons, filled in by phone_client.js -->
+  <div id="palette"></div>
   <div class="row">
     <button id="undo-btn" class="tool">↶</button>
     <button id="clear-btn" class="tool">🗑</button>
@@ -26,6 +45,9 @@
   <button id="send-btn" class="big">Done</button>
 </section>
 
-<script src="phone_client.js"></script>
+<!-- FLASH: full-screen white, shown by flash() when the game sends "flash" -->
+<div id="flash"></div>
+
+<script src="phone_client.js?v=6"></script>
 </body>
 </html>

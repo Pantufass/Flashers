@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://bbl03omonhjgi" path="res://scenes/lobby.gd" id="1_bqqt6"]
 [ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://resources/Title_label_settings.tres" id="1_l6cm7"]
 [ext_resource type="PackedScene" uid="uid://bw3gt8kmfhn00" path="res://scenes/player_slot.tscn" id="2_ekxnf"]
+[ext_resource type="Script" uid="uid://dynulhnyq5hpq" path="res://addons/kenyoni/qr_code/qr_code_rect.gd" id="4_rtw2f"]
+[ext_resource type="Texture2D" uid="uid://ddn76gkdrpwu2" path="res://Assets/buttons and ui/start.png" id="4_start"]
+[ext_resource type="Texture2D" uid="uid://bcn5h6y5awp6g" path="res://Assets/player icons/c2.png" id="5_8ln24"]
+[ext_resource type="Script" uid="uid://cm76j48a7dxrk" path="res://scenes/links.gd" id="6_oa1go"]
 
 [node name="MainMenu" type="Node2D" unique_id=1810338099]
 
@@ -25,6 +29,27 @@ offset_bottom = 201.0
 text = "Flashers"
 label_settings = ExtResource("1_l6cm7")
 
+[node name="TimerLabel" type="Label" parent="Lobby" unique_id=1302958471]
+visible = false
+layout_mode = 0
+offset_left = 568.0
+offset_top = 210.0
+offset_right = 1131.0
+offset_bottom = 392.0
+label_settings = ExtResource("1_l6cm7")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StartButton" type="TextureButton" parent="Lobby" unique_id=1489203716]
+layout_mode = 0
+offset_left = 720.0
+offset_top = 400.0
+offset_right = 1020.0
+offset_bottom = 612.0
+texture_normal = ExtResource("4_start")
+ignore_texture_size = true
+stretch_mode = 5
+
 [node name="PlayerSlot1" parent="." unique_id=1066542544 instance=ExtResource("2_ekxnf")]
 offset_left = 21.0
 offset_top = 20.0
@@ -36,6 +61,7 @@ offset_left = 208.0
 offset_top = 26.0
 offset_right = 208.0
 offset_bottom = 26.0
+avatar_texture = ExtResource("5_8ln24")
 
 [node name="PlayerSlot3" parent="." unique_id=1764900036 instance=ExtResource("2_ekxnf")]
 offset_left = 388.0
@@ -60,3 +86,40 @@ offset_left = 388.0
 offset_top = 229.0
 offset_right = 388.0
 offset_bottom = 229.0
+
+[node name="Links" type="Control" parent="." unique_id=840555734]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 44.0
+offset_bottom = 42.0
+script = ExtResource("6_oa1go")
+
+[node name="QRCodeRect" type="TextureRect" parent="Links" unique_id=1583924596]
+layout_mode = 0
+offset_left = 752.0
+offset_top = 193.0
+offset_right = 956.0
+offset_bottom = 397.0
+expand_mode = 1
+script = ExtResource("4_rtw2f")
+auto_update = false
+mode = 4
+error_correction = 0
+use_eci = false
+data = PackedByteArray()
+auto_version = true
+auto_mask_pattern = true
+light_module_color = Color(1, 1, 1, 1)
+dark_module_color = Color(0, 0, 0, 1)
+auto_module_size = true
+quiet_zone_size = 4
+metadata/_custom_type_script = "uid://dynulhnyq5hpq"
+
+[node name="URL" type="Label" parent="Links" unique_id=235782817]
+layout_mode = 0
+offset_left = 754.0
+offset_top = 404.0
+offset_right = 794.0
+offset_bottom = 427.0
