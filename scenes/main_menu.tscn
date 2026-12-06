@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://bcn5h6y5awp6g" path="res://Assets/player icons/c2.png" id="5_8ln24"]
 [ext_resource type="Texture2D" uid="uid://bruo1xmrl8rc3" path="res://Assets/player icons/c5.png" id="6_7b55j"]
 [ext_resource type="Script" uid="uid://cm76j48a7dxrk" path="res://scenes/links.gd" id="6_oa1go"]
+[ext_resource type="LabelSettings" uid="uid://c8duxpk33bss" path="res://resources/Title.tres" id="7_flqon"]
 
 [node name="MainMenu" type="Node2D" unique_id=1810338099]
 
@@ -38,7 +39,7 @@ offset_top = 19.0
 offset_right = 1131.0
 offset_bottom = 201.0
 text = "Flashers"
-label_settings = ExtResource("1_l6cm7")
+label_settings = ExtResource("7_flqon")
 
 [node name="TimerLabel" type="Label" parent="Lobby" unique_id=1302958471]
 visible = false

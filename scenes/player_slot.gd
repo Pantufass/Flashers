@@ -15,3 +15,9 @@ func set_player_name(new_name: String) -> void:
 
 func set_avatar(new_avatar: Texture2D) -> void:
 	$Avatar.texture = new_avatar
+
+
+# Shows a player's name and the avatar stored on them.
+func set_player(player: Player) -> void:
+	set_player_name(player.player_name)
+	set_avatar(player.get_avatar())
