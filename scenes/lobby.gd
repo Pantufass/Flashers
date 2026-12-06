@@ -1,7 +1,7 @@
 extends Control
 
-@export var player_slots: Array[Control] = []
-
+@export var player_slots: Array[PlayerSlot] = []
+@export var player_avatars: Dictionary[Texture2D, bool] = {}
 @onready var start_button: TextureButton = $StartButton
 
 
@@ -9,6 +9,10 @@ func _ready() -> void:
 	GameManager.players_changed.connect(refresh_lobby)
 	start_button.pressed.connect(_on_start_pressed)
 	refresh_lobby()
+	for slot in player_slots:
+		slot.hide()
+	for avatar in player_avatars.keys():
+		player_avatars[avatar] = true
 
 
 func refresh_lobby() -> void:
@@ -16,8 +20,13 @@ func refresh_lobby() -> void:
 	for i in range(player_slots.size()):
 		var slot = player_slots[i]
 
+		var avatar = player_avatars.keys()[randi() % player_avatars.size()]
+		while not player_avatars[avatar]:
+			i += 1
+			avatar = player_avatars.keys()[i % player_avatars.size()]
 		if i < joined.size():
 			slot.set_player_name(joined[i].player_name)
+			slot.set_avatar(avatar)
 			slot.show()
 		else:
 			slot.hide()

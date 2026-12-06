@@ -3,9 +3,13 @@
 [ext_resource type="Script" uid="uid://bbl03omonhjgi" path="res://scenes/lobby.gd" id="1_bqqt6"]
 [ext_resource type="LabelSettings" uid="uid://l52df4rlrkmc" path="res://resources/Title_label_settings.tres" id="1_l6cm7"]
 [ext_resource type="PackedScene" uid="uid://bw3gt8kmfhn00" path="res://scenes/player_slot.tscn" id="2_ekxnf"]
+[ext_resource type="Texture2D" uid="uid://bx04sx6dmlpf6" path="res://Assets/player icons/c1.png" id="2_flqon"]
+[ext_resource type="Texture2D" uid="uid://41udo2nkn3iv" path="res://Assets/player icons/c3.png" id="4_rcqid"]
 [ext_resource type="Script" uid="uid://dynulhnyq5hpq" path="res://addons/kenyoni/qr_code/qr_code_rect.gd" id="4_rtw2f"]
 [ext_resource type="Texture2D" uid="uid://ddn76gkdrpwu2" path="res://Assets/buttons and ui/start.png" id="4_start"]
+[ext_resource type="Texture2D" uid="uid://bmjxr1hajnpmf" path="res://Assets/player icons/c4.png" id="5_1ajci"]
 [ext_resource type="Texture2D" uid="uid://bcn5h6y5awp6g" path="res://Assets/player icons/c2.png" id="5_8ln24"]
+[ext_resource type="Texture2D" uid="uid://bruo1xmrl8rc3" path="res://Assets/player icons/c5.png" id="6_7b55j"]
 [ext_resource type="Script" uid="uid://cm76j48a7dxrk" path="res://scenes/links.gd" id="6_oa1go"]
 
 [node name="MainMenu" type="Node2D" unique_id=1810338099]
@@ -19,6 +23,13 @@ offset_right = 1151.0
 offset_bottom = 644.0
 script = ExtResource("1_bqqt6")
 player_slots = [NodePath("../PlayerSlot1"), NodePath("../PlayerSlot2"), NodePath("../PlayerSlot3"), NodePath("../PlayerSlot4"), NodePath("../PlayerSlot5"), NodePath("../PlayerSlot6")]
+player_avatars = Dictionary[Texture2D, bool]({
+ExtResource("2_flqon"): true,
+ExtResource("5_8ln24"): true,
+ExtResource("4_rcqid"): true,
+ExtResource("5_1ajci"): true,
+ExtResource("6_7b55j"): true
+})
 
 [node name="Label" type="Label" parent="Lobby" unique_id=1874637756]
 layout_mode = 0

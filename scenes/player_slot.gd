@@ -1,4 +1,5 @@
 extends Control
+class_name PlayerSlot
 
 @export var avatar_texture: Texture2D
 
